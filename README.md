@@ -60,11 +60,11 @@ parameters:
 | `ddd.ormEntityOutsideOrmLayer` | a parameter or return type naming a class from `Infrastructure\Orm\Entity` outside that layer |
 | `ddd.ormRepositoryOutsideOrmLayer` | the same for `Infrastructure\Orm\Repository` |
 | `ddd.currentTimeOutsideClock` | reading the current time from PHP or the database instead of a `ClockInterface` |
+| `ddd.foreignClock` | any use of `Carbon\*`, and `Psr\Clock\*` and `Symfony\Component\Clock\*` in Domain and Application, except an interface that extends `Psr\Clock\ClockInterface`; reported once per class and file |
 | `ddd.dateArithmeticOutsideClock` | `modify()`, `add()`, `sub()` and `new \DateInterval` in Domain and Application |
 | `ddd.genericExceptionInDomain` | creating a generic SPL exception in Domain and Application |
 | `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator |
 | `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template |
-| `ddd.serviceClassNameSuffix` | a class named `*Service` |
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |
 

@@ -10,10 +10,10 @@ use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\CurrentTimeOutsideClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule;
+use Pierotto\DevStandards\PHPStan\Rules\Clock\NoForeignClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule;
 use Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule;
 use Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule;
-use Pierotto\DevStandards\PHPStan\Rules\Naming\NoServiceClassSuffixRule;
 use Pierotto\DevStandards\PHPStan\Rules\Naming\PropertyNameMatchesTypeRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoDoctrineQueryOutsideRepositoryRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule;
@@ -73,12 +73,13 @@ final class RulesTest extends RuleTestCase
         yield 'current time' => [CurrentTimeOutsideClockRule::class, 'currentTimeOutsideClock', 'CurrentTime'];
         yield 'configured real clock' => [CurrentTimeOutsideClockRule::class, 'currentTimeOutsideClock', 'RealClock'];
         yield 'new entity in a test' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'RealClock'];
+        yield 'foreign clock' => [NoForeignClockRule::class, 'foreignClock', 'ForeignClock'];
+        yield 'foreign clock in a clock interface' => [NoForeignClockRule::class, 'foreignClock', 'ClockInterface'];
         yield 'date arithmetic' => [NoDateArithmeticOutsideClockRule::class, 'dateArithmeticOutsideClock', 'DateArithmetic'];
         yield 'generic exception' => [NoGenericExceptionInDomainRule::class, 'genericExceptionInDomain', 'GenericException'];
         yield 'http exception' => [NoHardcodedHttpExceptionMessageRule::class, 'hardcodedUserFacingString', 'HttpException'];
         yield 'twig context' => [NoEntityOrServiceInTwigContextRule::class, 'entityOrServiceInTwigContext', 'TwigContext'];
         yield 'mail payload' => [NoEntityOrServiceInMailPayloadRule::class, 'entityOrServiceInTwigContext', 'MailPayload'];
-        yield 'service suffix' => [NoServiceClassSuffixRule::class, 'serviceClassNameSuffix', 'ServiceSuffix'];
         yield 'property name' => [PropertyNameMatchesTypeRule::class, 'propertyNameMatchesType', 'PropertyName'];
         yield 'inline fqn' => [NoInlineFqnUsageRule::class, 'inlineFqnUsage', 'InlineFqn'];
     }
