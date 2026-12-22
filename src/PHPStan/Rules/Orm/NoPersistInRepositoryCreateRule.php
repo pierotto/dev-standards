@@ -11,6 +11,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Forbids `->persist(...)` inside any `*Repository::create()` method.
@@ -23,6 +24,11 @@ final class NoPersistInRepositoryCreateRule implements Rule
 {
     private const string REPOSITORY_CLASS_PATTERN = '#Repository$#';
 
+    public function __construct(
+        private readonly CodeLayout $codeLayout,
+    ) {
+    }
+
     public function getNodeType(): string
     {
         return MethodCall::class;
@@ -33,6 +39,10 @@ final class NoPersistInRepositoryCreateRule implements Rule
      */
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         if (!$node->name instanceof Identifier || 'persist' !== $node->name->toString()) {
             return [];
         }

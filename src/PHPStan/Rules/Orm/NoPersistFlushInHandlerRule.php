@@ -14,6 +14,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
@@ -29,6 +30,11 @@ final class NoPersistFlushInHandlerRule implements Rule
 {
     private const array FORBIDDEN_METHODS = ['persist', 'flush', 'remove'];
 
+    public function __construct(
+        private readonly CodeLayout $codeLayout,
+    ) {
+    }
+
     public function getNodeType(): string
     {
         return MethodCall::class;
@@ -39,6 +45,10 @@ final class NoPersistFlushInHandlerRule implements Rule
      */
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         if (!$node->name instanceof Identifier) {
             return [];
         }

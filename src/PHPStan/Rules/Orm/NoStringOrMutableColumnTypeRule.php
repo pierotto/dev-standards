@@ -15,6 +15,7 @@ use PHPStan\Type\ObjectType;
 use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\VerbosityLevel;
 use Pierotto\DevStandards\PHPStan\ArgumentFinder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * A column type is named by a constant, Types::… or a custom type's NAME, never by a
@@ -35,6 +36,11 @@ final class NoStringOrMutableColumnTypeRule implements Rule
         'TIME_MUTABLE',
     ];
 
+    public function __construct(
+        private readonly CodeLayout $codeLayout,
+    ) {
+    }
+
     public function getNodeType(): string
     {
         return ClassPropertyNode::class;
@@ -42,6 +48,10 @@ final class NoStringOrMutableColumnTypeRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         $column = $this->findColumn($node, $scope);
         if (null === $column) {
             return [];

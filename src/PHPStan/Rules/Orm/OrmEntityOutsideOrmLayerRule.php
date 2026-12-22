@@ -33,6 +33,10 @@ final class OrmEntityOutsideOrmLayerRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         if ($this->isInsideOrmLayer($scope)) {
             return [];
         }

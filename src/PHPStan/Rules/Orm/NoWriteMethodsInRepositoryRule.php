@@ -12,6 +12,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Forbids declaring save, delete, remove, persist and flush on a Doctrine repository. It has read
@@ -32,6 +33,11 @@ final class NoWriteMethodsInRepositoryRule implements Rule
         'flush',
     ];
 
+    public function __construct(
+        private readonly CodeLayout $codeLayout,
+    ) {
+    }
+
     public function getNodeType(): string
     {
         return ClassMethod::class;
@@ -42,6 +48,10 @@ final class NoWriteMethodsInRepositoryRule implements Rule
      */
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         $methodName = $node->name->toString();
         if (!\in_array($methodName, self::FORBIDDEN_METHOD_NAMES, true)) {
             return [];

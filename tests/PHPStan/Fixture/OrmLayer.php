@@ -28,4 +28,35 @@ final class OrmLayerUseCase
     {
         return $dto;
     }
+
+    public function nested(): void
+    {
+        $closure = static function (Order $order): void { // entity
+        };
+        $arrow = static fn (OrderRepository $repository): int => 1; // repository
+
+        new class {
+            public function build(OrderRepository $repository): ?Order // entity repository
+            {
+                return null;
+            }
+        };
+    }
+}
+
+function describeOrder(Order $order, OrderRepository $repository): void // entity repository
+{
+}
+
+namespace App\TestsReport;
+
+use App\Order\Infrastructure\Orm\Entity\Order;
+use App\Order\Infrastructure\Orm\Repository\OrderRepository;
+
+final class ReportBuilder
+{
+    public function build(OrderRepository $repository): ?Order // entity repository
+    {
+        return null;
+    }
 }

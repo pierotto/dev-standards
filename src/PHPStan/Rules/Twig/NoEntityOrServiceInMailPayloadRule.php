@@ -10,6 +10,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Forbids collecting an entity, a Doctrine collection or a service into an array built by the
@@ -25,6 +26,7 @@ use PHPStan\Rules\RuleErrorBuilder;
 final class NoEntityOrServiceInMailPayloadRule implements Rule
 {
     public function __construct(
+        private readonly CodeLayout $codeLayout,
         private readonly TwigContextTypeAnalyser $twigContextTypeAnalyser,
     ) {
     }
@@ -39,6 +41,10 @@ final class NoEntityOrServiceInMailPayloadRule implements Rule
      */
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         if (!$scope->isInClass()) {
             return [];
         }
