@@ -63,7 +63,7 @@ parameters:
 | `ddd.foreignClock` | any use of `Carbon\*`, and `Psr\Clock\*` and `Symfony\Component\Clock\*` in Domain and Application, except an interface that extends `Psr\Clock\ClockInterface`; reported once per class and file |
 | `ddd.dateArithmeticOutsideClock` | `modify()`, `add()`, `sub()` and `new \DateInterval` in Domain and Application, except in a `Dto` or `ValueObject`: it cannot be given a clock and works with the date it holds |
 | `ddd.genericExceptionInDomain` | creating a generic SPL exception in Domain and Application |
-| `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator |
+| `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator; a `ConstraintViolationListInterface` in its place is allowed |
 | `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed |
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |

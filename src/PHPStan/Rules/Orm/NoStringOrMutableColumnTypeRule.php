@@ -14,6 +14,7 @@ use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\VerbosityLevel;
+use Pierotto\DevStandards\PHPStan\ArgumentFinder;
 
 /**
  * A column type is named by a constant, Types::… or a custom type's NAME, never by a
@@ -46,13 +47,9 @@ final class NoStringOrMutableColumnTypeRule implements Rule
             return [];
         }
 
-        foreach ($column->args as $position => $arg) {
-            if ('type' === $arg->name?->toString() || (null === $arg->name && self::TYPE_POSITION === $position)) {
-                return $this->checkExplicitType($arg->value);
-            }
-        }
+        $type = ArgumentFinder::find($column->args, self::TYPE_POSITION, 'type');
 
-        return $this->checkInferredType($node);
+        return null === $type ? $this->checkInferredType($node) : $this->checkExplicitType($type);
     }
 
     private function findColumn(ClassPropertyNode $node, Scope $scope): ?Node\Attribute
