@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Pierotto\DevStandards\PHPStan\Rules\Exception;
 
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
+use Pierotto\DevStandards\PHPStan\ArgumentFinder;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -23,11 +25,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 /**
  * The message of an HTTP exception reaches the user, so it has to come from the translator. Accepts
  * only a method call other than `getMessage()` (`$this->translator->trans(...)`); a literal, an
  * interpolated or concatenated string and `$e->getMessage()` would leak a developer's text.
+ * A list of violations in place of the message is accepted too.
  *
  * @implements Rule<New_>
  */
@@ -73,6 +77,8 @@ final class NoHardcodedHttpExceptionMessageRule implements Rule
         HttpException::class,
     ];
 
+    private const string MESSAGE_PARAMETER = 'message';
+
     public function __construct(
         private readonly CodeLayout $codeLayout,
     ) {
@@ -106,17 +112,10 @@ final class NoHardcodedHttpExceptionMessageRule implements Rule
             return [];
         }
 
-        $messageArgIndex = $this->messageArgIndex($instantiatedClass);
-
-        if (!isset($node->args[$messageArgIndex]) || !$node->args[$messageArgIndex] instanceof Arg) {
-            // Either no message argument (constructor default is '', acceptable) or an
-            // unpack/variadic placeholder we cannot reason about.
+        $argExpr = $this->findMessage($node, $instantiatedClass);
+        if (null === $argExpr || $this->isViolationList($scope->getType($argExpr))) {
             return [];
         }
-
-        $messageArg = $node->args[$messageArgIndex];
-
-        $argExpr = $messageArg->value;
 
         // Primary rule: accept ONLY a MethodCall whose method name is not `getMessage`.
         // That matches the intended shape `$this->translator->trans(...)` /
@@ -133,6 +132,41 @@ final class NoHardcodedHttpExceptionMessageRule implements Rule
         }
 
         return [$this->buildError($instantiatedClass)];
+    }
+
+    private function findMessage(New_ $new, string $fqcn): ?Node\Expr
+    {
+        $position = $this->messageArgIndex($fqcn);
+
+        return ArgumentFinder::find($new->args, $position, $this->messageParameterName($fqcn, $position));
+    }
+
+    /**
+     * An exception with a constructor of its own may call the message differently.
+     */
+    private function messageParameterName(string $fqcn, int $position): string
+    {
+        $classReflection = (new ObjectType($fqcn))->getClassReflection();
+        if (null === $classReflection || !$classReflection->hasConstructor()) {
+            return self::MESSAGE_PARAMETER;
+        }
+
+        $names = \array_map(
+            static fn (ParameterReflection $parameter): string => $parameter->getName(),
+            $classReflection->getConstructor()->getVariants()[0]->getParameters(),
+        );
+
+        return \in_array(self::MESSAGE_PARAMETER, $names, true)
+            ? self::MESSAGE_PARAMETER
+            : $names[$position] ?? self::MESSAGE_PARAMETER;
+    }
+
+    /**
+     * The texts of violations are translated by the validator.
+     */
+    private function isViolationList(Type $type): bool
+    {
+        return (new ObjectType(ConstraintViolationListInterface::class))->isSuperTypeOf($type)->yes();
     }
 
     private function messageArgIndex(string $fqcn): int

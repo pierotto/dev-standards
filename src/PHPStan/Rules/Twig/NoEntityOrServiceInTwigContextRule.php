@@ -12,6 +12,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use Pierotto\DevStandards\PHPStan\ArgumentFinder;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Twig\Environment;
@@ -98,18 +99,7 @@ final class NoEntityOrServiceInTwigContextRule implements Rule
 
         foreach (self::CONTEXT_PARAMETERS as $className => $methods) {
             if (isset($methods[$methodName]) && (new ObjectType($className))->isSuperTypeOf($calleeType)->yes()) {
-                return $this->findArgument($methodCall, ...$methods[$methodName]);
-            }
-        }
-
-        return null;
-    }
-
-    private function findArgument(MethodCall $methodCall, int $position, string $name): ?Node\Expr
-    {
-        foreach ($methodCall->getArgs() as $index => $argument) {
-            if (null === $argument->name ? $index === $position : $argument->name->toString() === $name) {
-                return $argument->value;
+                return ArgumentFinder::find($methodCall->args, ...$methods[$methodName]);
             }
         }
 
