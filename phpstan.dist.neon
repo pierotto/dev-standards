@@ -16,7 +16,7 @@ parameters:
         # The names of the forbidden SQL functions themselves.
         -
             identifier: ddd.currentTimeOutsideClock
-            path: src/PHPStan/CurrentTimeOutsideClockRule.php
+            path: src/PHPStan/Rules/Clock/CurrentTimeOutsideClockRule.php
         # Rules are listed by class, each has a node type of its own.
         -
             identifier: missingType.generics

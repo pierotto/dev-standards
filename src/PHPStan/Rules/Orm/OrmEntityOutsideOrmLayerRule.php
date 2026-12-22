@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Orm;
 
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Outside Infrastructure/Orm, code speaks the domain interface, never the ORM entity.

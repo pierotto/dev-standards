@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Exception;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
@@ -10,6 +10,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Forbids creating a generic SPL exception in the Domain or Application layer. A business error is a

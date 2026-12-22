@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Orm;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
