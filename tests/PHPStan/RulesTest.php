@@ -82,6 +82,16 @@ final class RulesTest extends RuleTestCase
         yield 'mail payload' => [NoEntityOrServiceInMailPayloadRule::class, 'entityOrServiceInTwigContext', 'MailPayload'];
         yield 'property name' => [PropertyNameMatchesTypeRule::class, 'propertyNameMatchesType', 'PropertyName'];
         yield 'inline fqn' => [NoInlineFqnUsageRule::class, 'inlineFqnUsage', 'InlineFqn'];
+        yield 'new entity in test code' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'TestCode'];
+        yield 'persist in create in test code' => [NoPersistInRepositoryCreateRule::class, 'persistInRepositoryCreate', 'TestCode'];
+        yield 'write methods in test code' => [NoWriteMethodsInRepositoryRule::class, 'writeMethodsInRepository', 'TestCode'];
+        yield 'persist in handler in test code' => [NoPersistFlushInHandlerRule::class, 'persistFlushInHandler', 'TestCode'];
+        yield 'column type in test code' => [NoStringOrMutableColumnTypeRule::class, 'ormColumnType', 'TestCode'];
+        yield 'orm entity in test code' => [OrmEntityOutsideOrmLayerRule::class, 'ormEntityOutsideOrmLayer', 'TestCode'];
+        yield 'orm repository in test code' => [OrmRepositoryOutsideOrmLayerRule::class, 'ormRepositoryOutsideOrmLayer', 'TestCode'];
+        yield 'current time in test code' => [CurrentTimeOutsideClockRule::class, 'currentTimeOutsideClock', 'TestCode'];
+        yield 'twig context in test code' => [NoEntityOrServiceInTwigContextRule::class, 'entityOrServiceInTwigContext', 'TestCode'];
+        yield 'mail payload in test code' => [NoEntityOrServiceInMailPayloadRule::class, 'entityOrServiceInTwigContext', 'TestCode'];
     }
 
     public static function getAdditionalConfigFiles(): array

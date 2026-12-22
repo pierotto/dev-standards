@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pierotto\DevStandards\PHPStan;
 
+use PHPStan\Analyser\Scope;
+
 /**
  * Tells the layer of a class from its namespace. The layer may come before the module
  * (`App\Domain\Order`) or after it (`App\Order\Domain`); the first layer in the name counts.
@@ -27,9 +29,14 @@ final readonly class CodeLayout
         return \str_starts_with($className, $this->namespacePrefix) && !$this->isTest($className);
     }
 
-    public function isTest(string $className): bool
+    /**
+     * The namespace covers what the class name does not: a function outside a class and an anonymous
+     * class, whose generated name has no namespace. The class covers a trait used by a test.
+     */
+    public function isInTest(Scope $scope): bool
     {
-        return \str_starts_with($className, $this->namespacePrefix . 'Tests\\');
+        return $this->isTest($scope->getNamespace() . '\\')
+            || ($scope->isInClass() && $this->isTest($scope->getClassReflection()->getName()));
     }
 
     public function isDomainOrApplication(string $className): bool
@@ -47,5 +54,10 @@ final readonly class CodeLayout
     public function isHttpView(string $className): bool
     {
         return \str_contains($className, '\\Http\\View\\');
+    }
+
+    private function isTest(string $className): bool
+    {
+        return \str_starts_with($className, $this->namespacePrefix . 'Tests\\');
     }
 }

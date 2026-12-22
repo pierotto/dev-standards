@@ -54,7 +54,7 @@ final class NoNewEntityOutsideRepositoryRule implements Rule
         }
 
         $currentClass = $scope->getClassReflection();
-        if ($this->codeLayout->isTest($currentClass->getName())
+        if ($this->codeLayout->isInTest($scope)
             || \str_ends_with($currentClass->getName(), 'Repository')
             || $this->isEntity($currentClass->getName())
         ) {

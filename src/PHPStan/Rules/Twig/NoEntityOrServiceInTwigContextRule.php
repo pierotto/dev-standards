@@ -13,6 +13,7 @@ use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use Pierotto\DevStandards\PHPStan\ArgumentFinder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Twig\Environment;
@@ -49,6 +50,7 @@ final class NoEntityOrServiceInTwigContextRule implements Rule
     ];
 
     public function __construct(
+        private readonly CodeLayout $codeLayout,
         private readonly TwigContextTypeAnalyser $twigContextTypeAnalyser,
     ) {
     }
@@ -63,6 +65,10 @@ final class NoEntityOrServiceInTwigContextRule implements Rule
      */
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         if (!$node->name instanceof Identifier) {
             return [];
         }

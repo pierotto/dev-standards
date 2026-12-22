@@ -32,6 +32,10 @@ final class OrmRepositoryOutsideOrmLayerRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        if ($this->codeLayout->isInTest($scope)) {
+            return [];
+        }
+
         if (1 === \preg_match('#/Infrastructure/(?:\w+/)*Orm/#', \str_replace('\\', '/', $scope->getFile()))) {
             return [];
         }

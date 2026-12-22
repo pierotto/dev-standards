@@ -78,7 +78,7 @@ final class CurrentTimeOutsideClockRule implements Rule
             return [];
         }
 
-        if ($scope->isInClass() && $this->mayReadRealClock($scope->getClassReflection())) {
+        if ($this->codeLayout->isInTest($scope) || ($scope->isInClass() && $this->mayReadRealClock($scope->getClassReflection()))) {
             return [];
         }
 
@@ -92,7 +92,7 @@ final class CurrentTimeOutsideClockRule implements Rule
 
     private function mayReadRealClock(ClassReflection $classReflection): bool
     {
-        if ($this->codeLayout->isTest($classReflection->getName()) || \in_array($classReflection->getName(), $this->allowedClasses, true)) {
+        if (\in_array($classReflection->getName(), $this->allowedClasses, true)) {
             return true;
         }
 

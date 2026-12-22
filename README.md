@@ -68,7 +68,7 @@ parameters:
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |
 
-Classes in `App\Tests` are not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
+Code in `App\Tests` is not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
 
 Other settings:
 
