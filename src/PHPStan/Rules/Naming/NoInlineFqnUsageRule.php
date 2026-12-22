@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Naming;
 
 use PhpParser\Node;
 use PhpParser\Node\Name\FullyQualified;
@@ -12,6 +12,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Node\FileNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Forbids an inline fully-qualified name of the project's own class in code, it is imported with `use`.

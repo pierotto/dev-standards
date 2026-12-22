@@ -49,60 +49,60 @@ services:
         class: Pierotto\DevStandards\PHPStan\CodeLayout
         arguments:
             namespace: %devStandards.namespace%
-    - Pierotto\DevStandards\PHPStan\TwigContextTypeAnalyser
-    - Pierotto\DevStandards\PHPStan\NoNewEntityOutsideRepositoryRule
-    - Pierotto\DevStandards\PHPStan\NoPersistInRepositoryCreateRule
-    - Pierotto\DevStandards\PHPStan\NoWriteMethodsInRepositoryRule
-    - Pierotto\DevStandards\PHPStan\NoPersistFlushInHandlerRule
-    - Pierotto\DevStandards\PHPStan\NoDoctrineQueryOutsideRepositoryRule
-    - Pierotto\DevStandards\PHPStan\NoStringOrMutableColumnTypeRule
-    - Pierotto\DevStandards\PHPStan\OrmEntityOutsideOrmLayerRule
-    - Pierotto\DevStandards\PHPStan\OrmRepositoryOutsideOrmLayerRule
+    - Pierotto\DevStandards\PHPStan\Rules\Twig\TwigContextTypeAnalyser
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistInRepositoryCreateRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoWriteMethodsInRepositoryRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistFlushInHandlerRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoDoctrineQueryOutsideRepositoryRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoStringOrMutableColumnTypeRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\OrmEntityOutsideOrmLayerRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\OrmRepositoryOutsideOrmLayerRule
     -
-        class: Pierotto\DevStandards\PHPStan\CurrentTimeOutsideClockRule
+        class: Pierotto\DevStandards\PHPStan\Rules\Clock\CurrentTimeOutsideClockRule
         arguments:
             allowedClasses: %devStandards.realClockClasses%
-    - Pierotto\DevStandards\PHPStan\NoDateArithmeticOutsideClockRule
-    - Pierotto\DevStandards\PHPStan\NoGenericExceptionInDomainRule
-    - Pierotto\DevStandards\PHPStan\NoHardcodedHttpExceptionMessageRule
-    - Pierotto\DevStandards\PHPStan\NoEntityOrServiceInTwigContextRule
-    - Pierotto\DevStandards\PHPStan\NoEntityOrServiceInMailPayloadRule
-    - Pierotto\DevStandards\PHPStan\NoServiceClassSuffixRule
-    - Pierotto\DevStandards\PHPStan\PropertyNameMatchesTypeRule
-    - Pierotto\DevStandards\PHPStan\NoInlineFqnUsageRule
+    - Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule
+    - Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule
+    - Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule
+    - Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInTwigContextRule
+    - Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInMailPayloadRule
+    - Pierotto\DevStandards\PHPStan\Rules\Naming\NoServiceClassSuffixRule
+    - Pierotto\DevStandards\PHPStan\Rules\Naming\PropertyNameMatchesTypeRule
+    - Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule
 
 conditionalTags:
-    Pierotto\DevStandards\PHPStan\NoNewEntityOutsideRepositoryRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule:
         phpstan.rules.rule: %devStandards.rules.newEntityOutsideRepository%
-    Pierotto\DevStandards\PHPStan\NoPersistInRepositoryCreateRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistInRepositoryCreateRule:
         phpstan.rules.rule: %devStandards.rules.persistInRepositoryCreate%
-    Pierotto\DevStandards\PHPStan\NoWriteMethodsInRepositoryRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoWriteMethodsInRepositoryRule:
         phpstan.rules.rule: %devStandards.rules.writeMethodsInRepository%
-    Pierotto\DevStandards\PHPStan\NoPersistFlushInHandlerRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistFlushInHandlerRule:
         phpstan.rules.rule: %devStandards.rules.persistFlushInHandler%
-    Pierotto\DevStandards\PHPStan\NoDoctrineQueryOutsideRepositoryRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoDoctrineQueryOutsideRepositoryRule:
         phpstan.rules.rule: %devStandards.rules.doctrineQueryOutsideRepository%
-    Pierotto\DevStandards\PHPStan\NoStringOrMutableColumnTypeRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoStringOrMutableColumnTypeRule:
         phpstan.rules.rule: %devStandards.rules.ormColumnType%
-    Pierotto\DevStandards\PHPStan\OrmEntityOutsideOrmLayerRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\OrmEntityOutsideOrmLayerRule:
         phpstan.rules.rule: %devStandards.rules.ormEntityOutsideOrmLayer%
-    Pierotto\DevStandards\PHPStan\OrmRepositoryOutsideOrmLayerRule:
+    Pierotto\DevStandards\PHPStan\Rules\Orm\OrmRepositoryOutsideOrmLayerRule:
         phpstan.rules.rule: %devStandards.rules.ormRepositoryOutsideOrmLayer%
-    Pierotto\DevStandards\PHPStan\CurrentTimeOutsideClockRule:
+    Pierotto\DevStandards\PHPStan\Rules\Clock\CurrentTimeOutsideClockRule:
         phpstan.rules.rule: %devStandards.rules.currentTimeOutsideClock%
-    Pierotto\DevStandards\PHPStan\NoDateArithmeticOutsideClockRule:
+    Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule:
         phpstan.rules.rule: %devStandards.rules.dateArithmeticOutsideClock%
-    Pierotto\DevStandards\PHPStan\NoGenericExceptionInDomainRule:
+    Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule:
         phpstan.rules.rule: %devStandards.rules.genericExceptionInDomain%
-    Pierotto\DevStandards\PHPStan\NoHardcodedHttpExceptionMessageRule:
+    Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule:
         phpstan.rules.rule: %devStandards.rules.hardcodedUserFacingString%
-    Pierotto\DevStandards\PHPStan\NoEntityOrServiceInTwigContextRule:
+    Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInTwigContextRule:
         phpstan.rules.rule: %devStandards.rules.entityOrServiceInTwigContext%
-    Pierotto\DevStandards\PHPStan\NoEntityOrServiceInMailPayloadRule:
+    Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInMailPayloadRule:
         phpstan.rules.rule: %devStandards.rules.entityOrServiceInTwigContext%
-    Pierotto\DevStandards\PHPStan\NoServiceClassSuffixRule:
+    Pierotto\DevStandards\PHPStan\Rules\Naming\NoServiceClassSuffixRule:
         phpstan.rules.rule: %devStandards.rules.serviceClassNameSuffix%
-    Pierotto\DevStandards\PHPStan\PropertyNameMatchesTypeRule:
+    Pierotto\DevStandards\PHPStan\Rules\Naming\PropertyNameMatchesTypeRule:
         phpstan.rules.rule: %devStandards.rules.propertyNameMatchesType%
-    Pierotto\DevStandards\PHPStan\NoInlineFqnUsageRule:
+    Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule:
         phpstan.rules.rule: %devStandards.rules.inlineFqnUsage%

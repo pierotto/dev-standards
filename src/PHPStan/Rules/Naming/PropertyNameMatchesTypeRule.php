@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Naming;
 
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
@@ -17,6 +17,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * A promoted constructor property is named after its type (`ClockInterface $clock`), or ends with

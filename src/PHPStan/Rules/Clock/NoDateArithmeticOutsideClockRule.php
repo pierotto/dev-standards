@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Clock;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
@@ -14,6 +14,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
  * Forbids `modify()`, `add()` and `sub()` on a DateTimeImmutable and `new \DateInterval` in the Domain

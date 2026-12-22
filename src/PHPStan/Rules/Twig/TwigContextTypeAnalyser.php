@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Pierotto\DevStandards\PHPStan;
+namespace Pierotto\DevStandards\PHPStan\Rules\Twig;
 
 use Brick\Money\Money;
 use Brick\Money\RationalMoney;
 use PHPStan\Type\Type;
 use PHPStan\Type\UnionType;
+use Pierotto\DevStandards\PHPStan\CodeLayout;
 use Symfony\Component\Uid\AbstractUid;
 
 /**
