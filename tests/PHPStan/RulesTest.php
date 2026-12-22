@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pierotto\DevStandards\Tests\PHPStan;
+
+use PhpParser\Node;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Pierotto\DevStandards\PHPStan\CurrentTimeOutsideClockRule;
+use Pierotto\DevStandards\PHPStan\NoDateArithmeticOutsideClockRule;
+use Pierotto\DevStandards\PHPStan\NoDoctrineQueryOutsideRepositoryRule;
+use Pierotto\DevStandards\PHPStan\NoEntityOrServiceInMailPayloadRule;
+use Pierotto\DevStandards\PHPStan\NoEntityOrServiceInTwigContextRule;
+use Pierotto\DevStandards\PHPStan\NoGenericExceptionInDomainRule;
+use Pierotto\DevStandards\PHPStan\NoHardcodedHttpExceptionMessageRule;
+use Pierotto\DevStandards\PHPStan\NoInlineFqnUsageRule;
+use Pierotto\DevStandards\PHPStan\NoNewEntityOutsideRepositoryRule;
+use Pierotto\DevStandards\PHPStan\NoPersistFlushInHandlerRule;
+use Pierotto\DevStandards\PHPStan\NoPersistInRepositoryCreateRule;
+use Pierotto\DevStandards\PHPStan\NoServiceClassSuffixRule;
+use Pierotto\DevStandards\PHPStan\NoStringOrMutableColumnTypeRule;
+use Pierotto\DevStandards\PHPStan\NoWriteMethodsInRepositoryRule;
+use Pierotto\DevStandards\PHPStan\OrmEntityOutsideOrmLayerRule;
+use Pierotto\DevStandards\PHPStan\OrmRepositoryOutsideOrmLayerRule;
+use Pierotto\DevStandards\PHPStan\PropertyNameMatchesTypeRule;
+
+/**
+ * A line of a fixture ending with `// error` is reported, once per each `error`, and no other line is.
+ *
+ * @extends RuleTestCase<Rule<Node>>
+ */
+final class RulesTest extends RuleTestCase
+{
+    /** @var class-string<Rule> */
+    private string $ruleClass;
+
+    /**
+     * @param class-string<Rule> $ruleClass
+     */
+    #[DataProvider('rules')]
+    public function testReportsOnlyMarkedLines(string $ruleClass, string $identifier, string $fixture, string $marker = 'error'): void
+    {
+        $this->ruleClass = $ruleClass;
+        $file = __DIR__ . '/Fixture/' . $fixture . '.php';
+
+        $reported = [];
+        foreach ($this->gatherAnalyserErrors([$file]) as $error) {
+            self::assertSame('ddd.' . $identifier, $error->getIdentifier());
+            $reported[] = $error->getLine();
+        }
+
+        \sort($reported);
+
+        self::assertSame($this->markedLines($file, $marker), $reported);
+    }
+
+    /**
+     * @return iterable<string, array{0: class-string<Rule>, 1: string, 2: string, 3?: string}>
+     */
+    public static function rules(): iterable
+    {
+        yield 'new entity' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'NewEntity'];
+        yield 'new entity in an entity' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'Model'];
+        yield 'persist in create' => [NoPersistInRepositoryCreateRule::class, 'persistInRepositoryCreate', 'PersistInCreate'];
+        yield 'write methods' => [NoWriteMethodsInRepositoryRule::class, 'writeMethodsInRepository', 'WriteMethods'];
+        yield 'persist in handler' => [NoPersistFlushInHandlerRule::class, 'persistFlushInHandler', 'PersistInHandler'];
+        yield 'doctrine query' => [NoDoctrineQueryOutsideRepositoryRule::class, 'doctrineQueryOutsideRepository', 'DoctrineQuery'];
+        yield 'column type' => [NoStringOrMutableColumnTypeRule::class, 'ormColumnType', 'ColumnType'];
+        yield 'orm entity' => [OrmEntityOutsideOrmLayerRule::class, 'ormEntityOutsideOrmLayer', 'OrmLayer', 'entity'];
+        yield 'orm repository' => [OrmRepositoryOutsideOrmLayerRule::class, 'ormRepositoryOutsideOrmLayer', 'OrmLayer', 'repository'];
+        yield 'current time' => [CurrentTimeOutsideClockRule::class, 'currentTimeOutsideClock', 'CurrentTime'];
+        yield 'configured real clock' => [CurrentTimeOutsideClockRule::class, 'currentTimeOutsideClock', 'RealClock'];
+        yield 'new entity in a test' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'RealClock'];
+        yield 'date arithmetic' => [NoDateArithmeticOutsideClockRule::class, 'dateArithmeticOutsideClock', 'DateArithmetic'];
+        yield 'generic exception' => [NoGenericExceptionInDomainRule::class, 'genericExceptionInDomain', 'GenericException'];
+        yield 'http exception' => [NoHardcodedHttpExceptionMessageRule::class, 'hardcodedUserFacingString', 'HttpException'];
+        yield 'twig context' => [NoEntityOrServiceInTwigContextRule::class, 'entityOrServiceInTwigContext', 'TwigContext'];
+        yield 'mail payload' => [NoEntityOrServiceInMailPayloadRule::class, 'entityOrServiceInTwigContext', 'MailPayload'];
+        yield 'service suffix' => [NoServiceClassSuffixRule::class, 'serviceClassNameSuffix', 'ServiceSuffix'];
+        yield 'property name' => [PropertyNameMatchesTypeRule::class, 'propertyNameMatchesType', 'PropertyName'];
+        yield 'inline fqn' => [NoInlineFqnUsageRule::class, 'inlineFqnUsage', 'InlineFqn'];
+    }
+
+    public static function getAdditionalConfigFiles(): array
+    {
+        return [__DIR__ . '/../../extension.neon', __DIR__ . '/test.neon'];
+    }
+
+    protected function getRule(): Rule
+    {
+        return self::getContainer()->getByType($this->ruleClass);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function markedLines(string $file, string $marker): array
+    {
+        $lines = [];
+        foreach (\file($file) ?: [] as $index => $line) {
+            if (1 !== \preg_match('#// (.+)$#', $line, $comment)) {
+                continue;
+            }
+
+            $count = \preg_match_all('#\b' . $marker . '\b#', $comment[1]);
+            for ($i = 0; $i < $count; ++$i) {
+                $lines[] = $index + 1;
+            }
+        }
+
+        return $lines;
+    }
+}

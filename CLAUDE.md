@@ -1,0 +1,23 @@
+# dev-standards
+
+Public Composer package with the shared PHP CS Fixer configuration and PHPStan rules. Rules and settings are described in `README.md`: every change of them belongs there too.
+
+## Rules
+
+- The repository is public. Never mention the projects that use the package, their clients or their problems, in code, tests, commits, issues or PRs.
+- A PHPStan rule recognises a class by what it is (an attribute, a parent, an interface) and falls back to its name or namespace only where nothing else tells.
+- Every rule can be turned off in `extension.neon` and its identifier is `ddd.<name of the setting>`.
+- Every rule has a fixture in `tests/PHPStan/Fixture` with both forbidden and allowed code. `// error` marks the lines it must report.
+- A new or stricter rule breaks the build of the projects, so it is a minor version with a note on what to change.
+
+## Commands
+
+CI runs the tests, PHPStan and the coding standard on every pull request. Run them locally before opening one; PHP runs in Docker only:
+
+```bash
+docker build -t dev-standards-php .
+docker run --rm -v "$PWD":/app dev-standards-php composer update
+docker run --rm -v "$PWD":/app dev-standards-php composer test
+docker run --rm -v "$PWD":/app dev-standards-php composer phpstan
+docker run --rm -v "$PWD":/app dev-standards-php composer cs-fix
+```

@@ -1,0 +1,4 @@
+parameters:
+    devStandards:
+        realClockClasses:
+            - App\Order\Infrastructure\Security\TicketEncoder

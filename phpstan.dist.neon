@@ -1,0 +1,23 @@
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - extension.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/PHPStan/Fixture
+    tmpDir: var/phpstan
+    devStandards:
+        namespace: Pierotto\DevStandards
+    ignoreErrors:
+        # The names of the forbidden SQL functions themselves.
+        -
+            identifier: ddd.currentTimeOutsideClock
+            path: src/PHPStan/CurrentTimeOutsideClockRule.php
+        # Rules are listed by class, each has a node type of its own.
+        -
+            identifier: missingType.generics
+            path: tests/PHPStan/RulesTest.php
