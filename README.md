@@ -64,7 +64,7 @@ parameters:
 | `ddd.dateArithmeticOutsideClock` | `modify()`, `add()`, `sub()` and `new \DateInterval` in Domain and Application |
 | `ddd.genericExceptionInDomain` | creating a generic SPL exception in Domain and Application |
 | `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator |
-| `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template |
+| `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed |
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |
 

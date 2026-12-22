@@ -33,6 +33,15 @@ final readonly class OrderDto
     }
 }
 
+namespace App\Order\Infrastructure\Http\View;
+
+final readonly class OrderPage
+{
+    public function __construct(public string $title = '')
+    {
+    }
+}
+
 namespace App\Order\Domain\Repository;
 
 interface GenericRepositoryInterface

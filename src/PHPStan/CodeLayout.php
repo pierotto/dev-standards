@@ -43,4 +43,9 @@ final readonly class CodeLayout
     {
         return 1 === \preg_match('#\\\(?:Dto|ValueObject)\\\#', $className);
     }
+
+    public function isHttpView(string $className): bool
+    {
+        return \str_contains($className, '\\Http\\View\\');
+    }
 }
