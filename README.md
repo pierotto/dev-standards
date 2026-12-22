@@ -51,7 +51,7 @@ parameters:
 
 | Identifier | Forbids |
 |---|---|
-| `ddd.newEntityOutsideRepository` | `new` of an `#[ORM\Entity]` class outside a `*Repository` or another entity |
+| `ddd.newEntityOutsideRepository` | `new` of an `#[ORM\Entity]` class outside a `*Repository` or another entity; an `#[ORM\Embeddable]` is a value without an identity and may be created anywhere |
 | `ddd.persistInRepositoryCreate` | `persist()` in the `create()` of a repository |
 | `ddd.writeMethodsInRepository` | `save`, `delete`, `remove`, `persist` and `flush` declared on a Doctrine repository |
 | `ddd.persistFlushInHandler` | `persist()`, `flush()` and `remove()` in an `#[AsMessageHandler]` |
@@ -61,7 +61,7 @@ parameters:
 | `ddd.ormRepositoryOutsideOrmLayer` | the same for `Infrastructure\Orm\Repository` |
 | `ddd.currentTimeOutsideClock` | reading the current time from PHP or the database instead of a `ClockInterface` |
 | `ddd.foreignClock` | any use of `Carbon\*`, and `Psr\Clock\*` and `Symfony\Component\Clock\*` in Domain and Application, except an interface that extends `Psr\Clock\ClockInterface`; reported once per class and file |
-| `ddd.dateArithmeticOutsideClock` | `modify()`, `add()`, `sub()` and `new \DateInterval` in Domain and Application |
+| `ddd.dateArithmeticOutsideClock` | `modify()`, `add()`, `sub()` and `new \DateInterval` in Domain and Application, except in a `Dto` or `ValueObject`: it cannot be given a clock and works with the date it holds |
 | `ddd.genericExceptionInDomain` | creating a generic SPL exception in Domain and Application |
 | `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator |
 | `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed |

@@ -6,12 +6,14 @@ namespace App\Order\Application\UseCase;
 
 use App\Order\Infrastructure\Orm\Entity\NotMapped;
 use App\Order\Infrastructure\Orm\Entity\Order;
+use App\Order\Infrastructure\Orm\Entity\OrderPrice;
 
 final class NewEntityUseCase
 {
     public function execute(): Order
     {
         new NotMapped();
+        new OrderPrice();
 
         return new Order(); // error
     }

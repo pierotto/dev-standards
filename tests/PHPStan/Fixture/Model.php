@@ -24,6 +24,11 @@ class NotMapped
 {
 }
 
+#[ORM\Embeddable]
+class OrderPrice
+{
+}
+
 namespace App\Order\Domain\Dto;
 
 final readonly class OrderDto
