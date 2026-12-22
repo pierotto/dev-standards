@@ -13,21 +13,40 @@ use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Twig\Environment;
 
 /**
  * Forbids handing an entity, a Doctrine collection or a service to a Twig template through
- * `TemplatedEmail::context()` or `Twig\Environment::render()` / `display()`.
+ * `TemplatedEmail::context()`, `Twig\Environment::render()` / `display()` or the `render*()` methods
+ * of a controller extending `AbstractController`.
  *
- * Mails and PDFs render finished data, the caller resolves translations, formats money and dates
- * and hands over scalars, arrays and Dto / ValueObject instances (`TwigContextTypeAnalyser` holds
- * the exact allow-list). The mail layer itself is left to `NoEntityOrServiceInMailPayloadRule`,
- * which reaches further back into how the context was built.
+ * Pages, mails and PDFs render finished data, the caller resolves translations, formats money and
+ * dates and hands over scalars, arrays and Dto / ValueObject / Http\View instances
+ * (`TwigContextTypeAnalyser` holds the exact allow-list). The mail layer itself is left to
+ * `NoEntityOrServiceInMailPayloadRule`, which reaches further back into how the context was built.
  *
  * @implements Rule<MethodCall>
  */
 final class NoEntityOrServiceInTwigContextRule implements Rule
 {
+    /** Position and name of the parameter with the data, by class and method. */
+    private const array CONTEXT_PARAMETERS = [
+        TemplatedEmail::class => [
+            'context' => [0, 'context'],
+        ],
+        Environment::class => [
+            'render' => [1, 'context'],
+            'display' => [1, 'context'],
+        ],
+        AbstractController::class => [
+            'render' => [1, 'parameters'],
+            'renderView' => [1, 'parameters'],
+            'renderBlock' => [2, 'parameters'],
+            'renderBlockView' => [2, 'parameters'],
+        ],
+    ];
+
     public function __construct(
         private readonly TwigContextTypeAnalyser $twigContextTypeAnalyser,
     ) {
@@ -71,25 +90,29 @@ final class NoEntityOrServiceInTwigContextRule implements Rule
         ];
     }
 
-    /**
-     * `context()` takes the context first, `render()` and `display()` take the template first.
-     */
     private function resolveContextArgument(MethodCall $methodCall, Scope $scope): ?Node\Expr
     {
         \assert($methodCall->name instanceof Identifier);
         $methodName = $methodCall->name->toString();
         $calleeType = $scope->getType($methodCall->var);
 
-        $position = match (true) {
-            'context' === $methodName && (new ObjectType(TemplatedEmail::class))->isSuperTypeOf($calleeType)->yes() => 0,
-            \in_array($methodName, ['render', 'display'], true) && (new ObjectType(Environment::class))->isSuperTypeOf($calleeType)->yes() => 1,
-            default => null,
-        };
-
-        if (null === $position) {
-            return null;
+        foreach (self::CONTEXT_PARAMETERS as $className => $methods) {
+            if (isset($methods[$methodName]) && (new ObjectType($className))->isSuperTypeOf($calleeType)->yes()) {
+                return $this->findArgument($methodCall, ...$methods[$methodName]);
+            }
         }
 
-        return $methodCall->getArgs()[$position]->value ?? null;
+        return null;
+    }
+
+    private function findArgument(MethodCall $methodCall, int $position, string $name): ?Node\Expr
+    {
+        foreach ($methodCall->getArgs() as $index => $argument) {
+            if (null === $argument->name ? $index === $position : $argument->name->toString() === $name) {
+                return $argument->value;
+            }
+        }
+
+        return null;
     }
 }

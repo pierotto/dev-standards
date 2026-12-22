@@ -23,6 +23,8 @@
         "brick/money": "^0.10 || ^0.11 || ^0.12 || ^0.13",
         "doctrine/orm": "^3.6",
         "phpunit/phpunit": "^13.0",
+        "symfony/form": "^8.1",
+        "symfony/framework-bundle": "^8.1",
         "symfony/http-kernel": "^8.1",
         "symfony/messenger": "^8.1",
         "symfony/twig-bridge": "^8.1",

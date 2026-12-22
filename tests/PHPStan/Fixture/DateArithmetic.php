@@ -26,6 +26,16 @@ final class Period
     }
 }
 
+namespace App\Order\Application\Http\View;
+
+final class DeliveryPage
+{
+    public function next(\DateTimeImmutable $date): \DateTimeImmutable
+    {
+        return $date->modify('+1 day'); // error
+    }
+}
+
 namespace App\Order\Infrastructure\Export;
 
 final class Exporter
