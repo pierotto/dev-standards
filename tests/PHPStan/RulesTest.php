@@ -26,6 +26,7 @@ use Pierotto\DevStandards\PHPStan\Rules\Orm\NoStringOrMutableColumnTypeRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoWriteMethodsInRepositoryRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\OrmEntityOutsideOrmLayerRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\OrmRepositoryOutsideOrmLayerRule;
+use Pierotto\DevStandards\PHPStan\Rules\Test\NoTestLibraryInSourceRule;
 use Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInMailPayloadRule;
 use Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInTwigContextRule;
 
@@ -88,6 +89,7 @@ final class RulesTest extends RuleTestCase
         yield 'mail payload' => [NoEntityOrServiceInMailPayloadRule::class, 'entityOrServiceInTwigContext', 'MailPayload'];
         yield 'property name' => [PropertyNameMatchesTypeRule::class, 'propertyNameMatchesType', 'PropertyName'];
         yield 'inline fqn' => [NoInlineFqnUsageRule::class, 'inlineFqnUsage', 'InlineFqn'];
+        yield 'test library' => [NoTestLibraryInSourceRule::class, 'testLibraryInSource', 'TestLibrary'];
         yield 'new entity in test code' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'TestCode'];
         yield 'persist in create in test code' => [NoPersistInRepositoryCreateRule::class, 'persistInRepositoryCreate', 'TestCode'];
         yield 'write methods in test code' => [NoWriteMethodsInRepositoryRule::class, 'writeMethodsInRepository', 'TestCode'];

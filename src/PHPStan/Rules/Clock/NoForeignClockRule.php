@@ -6,16 +6,14 @@ namespace Pierotto\DevStandards\PHPStan\Rules\Clock;
 
 use PhpParser\Node;
 use PhpParser\Node\Name;
-use PhpParser\Node\Name\FullyQualified;
-use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
-use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\FileNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use Pierotto\DevStandards\PHPStan\ClassUseFinder;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
@@ -38,6 +36,7 @@ final class NoForeignClockRule implements Rule
 
     public function __construct(
         private readonly CodeLayout $codeLayout,
+        private readonly ClassUseFinder $classUseFinder,
     ) {
     }
 
@@ -60,7 +59,7 @@ final class NoForeignClockRule implements Rule
             }
 
             $isDomainOrApplication = $this->codeLayout->isDomainOrApplication($namespace);
-            foreach ($this->findFirstUses($statement) as [$name, $line]) {
+            foreach ($this->classUseFinder->findFirst($statement, $this->findPsrClockParents($statement)) as [$name, $line]) {
                 $message = match (true) {
                     1 === \preg_match(self::CARBON_PATTERN, $name) => '%s is forbidden, use \DateTimeImmutable and the project\'s ClockInterface.',
                     $isDomainOrApplication && 1 === \preg_match(self::CLOCK_PATTERN, $name) => '%s is forbidden in Domain/Application, use the project\'s ClockInterface.',
@@ -82,54 +81,19 @@ final class NoForeignClockRule implements Rule
     }
 
     /**
-     * @return array<string, array{string, int}> name and line by the lowercase name
+     * @return list<Name> the PSR clock where an interface extends it
      */
-    private function findFirstUses(Namespace_ $namespace): array
+    private function findPsrClockParents(Namespace_ $namespace): array
     {
-        $nodeFinder = new NodeFinder();
-
-        $psrClockParents = [];
-        foreach ($nodeFinder->findInstanceOf($namespace->stmts, Interface_::class) as $interface) {
+        $parents = [];
+        foreach ((new NodeFinder())->findInstanceOf($namespace->stmts, Interface_::class) as $interface) {
             foreach ($interface->extends as $parent) {
                 if (self::PSR_CLOCK === $parent->toLowerString()) {
-                    $psrClockParents[] = $parent;
+                    $parents[] = $parent;
                 }
             }
         }
 
-        $uses = $this->findImports($namespace);
-        if ([] !== $psrClockParents) {
-            unset($uses[self::PSR_CLOCK]);
-        }
-
-        foreach ($nodeFinder->findInstanceOf($namespace->stmts, FullyQualified::class) as $name) {
-            if (!\in_array($name, $psrClockParents, true)) {
-                $uses[$name->toLowerString()] ??= [$name->toString(), $name->getStartLine()];
-            }
-        }
-
-        return $uses;
-    }
-
-    /**
-     * @return array<string, array{string, int}>
-     */
-    private function findImports(Namespace_ $namespace): array
-    {
-        $imports = [];
-        foreach ($namespace->stmts as $statement) {
-            if (!$statement instanceof Use_ && !$statement instanceof GroupUse) {
-                continue;
-            }
-
-            foreach ($statement->uses as $use) {
-                $name = $statement instanceof GroupUse
-                    ? Name::concat($statement->prefix, $use->name)?->toString() ?? ''
-                    : $use->name->toString();
-                $imports[\strtolower($name)] ??= [$name, $use->getStartLine()];
-            }
-        }
-
-        return $imports;
+        return $parents;
     }
 }
