@@ -61,7 +61,8 @@ parameters:
 | `ddd.ormRepositoryOutsideOrmLayer` | the same for `Infrastructure\Orm\Repository` |
 | `ddd.currentTimeOutsideClock` | reading the current time from PHP or the database instead of a `ClockInterface` |
 | `ddd.foreignClock` | any use of `Carbon\*`, and `Psr\Clock\*` and `Symfony\Component\Clock\*` in Domain and Application, except an interface that extends `Psr\Clock\ClockInterface`; reported once per class and file |
-| `ddd.dateArithmeticOutsideClock` | `modify()`, `add()`, `sub()` and `new \DateInterval` in Domain and Application, except in a `Dto` or `ValueObject`: it cannot be given a clock and works with the date it holds |
+| `ddd.dateArithmeticOutsideClock` | `modify()`, `add()` and `sub()` on a `\DateTimeInterface`, `new \DateInterval`, `\DateInterval::createFromDateString()`, `date_add()`, `date_sub()`, `date_modify()` and `date_interval_create_from_date_string()` |
+| `ddd.timezoneOutsideClock` | `setTimezone()` on a `\DateTimeInterface`, `new \DateTimeZone`, `date_default_timezone_set()`, `date_timezone_set()` and `timezone_open()` |
 | `ddd.genericExceptionInDomain` | creating a generic SPL exception in Domain and Application |
 | `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator; a `ConstraintViolationListInterface` in its place is allowed |
 | `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed |
@@ -83,3 +84,14 @@ parameters:
 ```
 
 To adopt the rules in an existing application, put the current violations into a baseline: `vendor/bin/phpstan analyse --generate-baseline`.
+
+### Dates and timezones
+
+`ddd.dateArithmeticOutsideClock` and `ddd.timezoneOutsideClock` apply to all code of the application, in any layer or folder and outside classes too. Only an implementation of a `ClockInterface` is exempt.
+
+- Move a date with the methods of the clock, such as `addDays()` or `subMinutes()`.
+- An entity, a `Dto` or a `ValueObject` cannot be given a clock: compute the date in the caller and pass it in.
+- Convert a timezone with `toUtc()`, `toTimezone()` or `toDefaultTimezone()` and read a value stored in UTC with `parseUtc()`. The `ClockInterface` of `pierotto/symfony-core` has these methods since 2.1.0; add them to a clock of your own.
+- Set the timezone of the application in its configuration, not in code.
+
+`setTime()`, `setDate()`, `setISODate()`, `setTimestamp()` and `diff()` are allowed.

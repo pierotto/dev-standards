@@ -15,7 +15,6 @@ use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Analyser\Scope;
-use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
@@ -78,7 +77,7 @@ final class CurrentTimeOutsideClockRule implements Rule
             return [];
         }
 
-        if ($this->codeLayout->isInTest($scope) || ($scope->isInClass() && $this->mayReadRealClock($scope->getClassReflection()))) {
+        if ($this->codeLayout->isInTest($scope) || $this->codeLayout->isInClock($scope) || $this->isAllowedClass($scope)) {
             return [];
         }
 
@@ -90,19 +89,9 @@ final class CurrentTimeOutsideClockRule implements Rule
         ];
     }
 
-    private function mayReadRealClock(ClassReflection $classReflection): bool
+    private function isAllowedClass(Scope $scope): bool
     {
-        if (\in_array($classReflection->getName(), $this->allowedClasses, true)) {
-            return true;
-        }
-
-        foreach ($classReflection->getInterfaces() as $interface) {
-            if (\str_ends_with($interface->getName(), '\\ClockInterface')) {
-                return true;
-            }
-        }
-
-        return false;
+        return $scope->isInClass() && \in_array($scope->getClassReflection()->getName(), $this->allowedClasses, true);
     }
 
     private function describeCurrentTimeRead(Node $node, Scope $scope): ?string

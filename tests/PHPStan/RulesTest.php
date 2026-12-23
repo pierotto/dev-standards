@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\CurrentTimeOutsideClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoForeignClockRule;
+use Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule;
 use Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule;
 use Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule;
@@ -76,6 +77,7 @@ final class RulesTest extends RuleTestCase
         yield 'foreign clock' => [NoForeignClockRule::class, 'foreignClock', 'ForeignClock'];
         yield 'foreign clock in a clock interface' => [NoForeignClockRule::class, 'foreignClock', 'ClockInterface'];
         yield 'date arithmetic' => [NoDateArithmeticOutsideClockRule::class, 'dateArithmeticOutsideClock', 'DateArithmetic'];
+        yield 'timezone' => [NoTimezoneOutsideClockRule::class, 'timezoneOutsideClock', 'Timezone'];
         yield 'generic exception' => [NoGenericExceptionInDomainRule::class, 'genericExceptionInDomain', 'GenericException'];
         yield 'http exception' => [NoHardcodedHttpExceptionMessageRule::class, 'hardcodedUserFacingString', 'HttpException'];
         yield 'twig context' => [NoEntityOrServiceInTwigContextRule::class, 'entityOrServiceInTwigContext', 'TwigContext'];
