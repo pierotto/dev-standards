@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pierotto\DevStandards\PHPStan\Rules\Clock;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
@@ -25,7 +26,7 @@ use Pierotto\DevStandards\PHPStan\CodeLayout;
  *
  * Parsing a supplied value is allowed: `new \DateTimeImmutable($value)` and `strtotime($value)` pass.
  * A literal without a date ('now', '+1 day', '12:00') takes the date from the real clock and does not
- * pass, and neither does createFromFormat() whose format leaves fields out without resetting them ("!"
+ * pass, and neither does a shift composed with a variable ("-{$hours} hours"), createFromFormat() whose format leaves fields out without resetting them ("!"
  * or "|"), or a query that asks the database for its clock (NOW(), CURRENT_DATE, …).
  *
  * `microtime()` and `hrtime()` measure a duration, not calendar time, and are allowed.
@@ -55,6 +56,13 @@ final class CurrentTimeOutsideClockRule implements Rule
     private const array FROM_FORMAT_FUNCTIONS = ['date_create_from_format', 'date_create_immutable_from_format'];
 
     private const string SQL_CLOCK_PATTERN = '/\b(CURRENT_DATE|CURRENT_TIME|CURRENT_TIMESTAMP|UTC_DATE|UTC_TIME|UTC_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\b|\b(NOW|CURDATE|CURTIME|SYSDATE)\s*\(\s*(?:\d+\s*)?\)/i';
+
+    /**
+     * A shift at the very start of the text. After a value of an unknown content it moves that value.
+     */
+    private const string RELATIVE_PATTERN = '/^\s*(?:[+-].*|\d+\s*)(?<![a-z])(?:msec|millisecond|ms|usec|microsecond|sec|second|min|minute|hour|day|weekday|week|fortnight|month|year)s?\b/is';
+
+    private const string UNKNOWN_PART = '?';
 
     /**
      * @param list<string> $allowedClasses classes that have to follow the real clock
@@ -194,7 +202,7 @@ final class CurrentTimeOutsideClockRule implements Rule
 
         $constantStrings = $scope->getType($args[0]->value)->getConstantStrings();
         if ([] === $constantStrings) {
-            return false;
+            return 1 === \preg_match(self::RELATIVE_PATTERN, $this->composeSample($args[0]->value, $scope));
         }
 
         foreach ($constantStrings as $constantString) {
@@ -204,5 +212,31 @@ final class CurrentTimeOutsideClockRule implements Rule
         }
 
         return false;
+    }
+
+    /**
+     * An example of the composed text: a number stands for any number.
+     */
+    private function composeSample(Expr $expression, Scope $scope): string
+    {
+        if ($expression instanceof Concat) {
+            return $this->composeSample($expression->left, $scope) . $this->composeSample($expression->right, $scope);
+        }
+
+        if ($expression instanceof InterpolatedString) {
+            return \implode('', \array_map(
+                fn (Expr|InterpolatedStringPart $part): string => $part instanceof InterpolatedStringPart ? $part->value : $this->composeSample($part, $scope),
+                $expression->parts,
+            ));
+        }
+
+        $type = $scope->getType($expression);
+        $constantStrings = $type->toString()->getConstantStrings();
+
+        return match (true) {
+            [] !== $constantStrings => $constantStrings[0]->getValue(),
+            $type->isInteger()->yes(), $type->isNumericString()->yes() => '1',
+            default => self::UNKNOWN_PART,
+        };
     }
 }

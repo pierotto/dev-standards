@@ -15,11 +15,23 @@ parameters:
             foreignClock: true
             dateArithmeticOutsideClock: true
             timezoneOutsideClock: true
+            clockInDataObject: true
             genericExceptionInDomain: true
             hardcodedUserFacingString: true
             entityOrServiceInTwigContext: true
             propertyNameMatchesType: true
             inlineFqnUsage: true
+    ignoreErrors:
+        # Doctrine resolves an interface to its entity before phpstan-doctrine compares the types.
+        # The opposite direction, "database can contain", stays reported: it is where an entity that
+        # does not implement the interface shows up.
+        -
+            identifier: doctrine.associationType
+            messages:
+                - '#type mapping mismatch: property can contain [\\\w]+Interface but database expects (?![\\\w]+Interface\b)[\\\w]+\.$#'
+                - '#type mapping mismatch: property can contain [\\\w]+Interface\|null but database expects (?![\\\w]+Interface\b)[\\\w]+\|null\.$#'
+                - '#type mapping mismatch: property can contain [\\\w]+<[^<>,]+, [\\\w]+Interface> but database expects [\\\w]+&iterable<(?![\\\w]+Interface\b)[\\\w]+>\.$#'
+            reportUnmatched: false
 
 parametersSchema:
     devStandards: structure([
@@ -38,6 +50,7 @@ parametersSchema:
             foreignClock: bool()
             dateArithmeticOutsideClock: bool()
             timezoneOutsideClock: bool()
+            clockInDataObject: bool()
             genericExceptionInDomain: bool()
             hardcodedUserFacingString: bool()
             entityOrServiceInTwigContext: bool()
@@ -67,6 +80,9 @@ services:
     - Pierotto\DevStandards\PHPStan\Rules\Clock\NoForeignClockRule
     - Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule
     - Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule
+    - Pierotto\DevStandards\PHPStan\Rules\Clock\ClockInDataObjectAnalyser
+    - Pierotto\DevStandards\PHPStan\Rules\Clock\NoClockParameterInDataObjectRule
+    - Pierotto\DevStandards\PHPStan\Rules\Clock\NoClockPropertyInDataObjectRule
     - Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule
     - Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule
     - Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInTwigContextRule
@@ -99,6 +115,10 @@ conditionalTags:
         phpstan.rules.rule: %devStandards.rules.dateArithmeticOutsideClock%
     Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule:
         phpstan.rules.rule: %devStandards.rules.timezoneOutsideClock%
+    Pierotto\DevStandards\PHPStan\Rules\Clock\NoClockParameterInDataObjectRule:
+        phpstan.rules.rule: %devStandards.rules.clockInDataObject%
+    Pierotto\DevStandards\PHPStan\Rules\Clock\NoClockPropertyInDataObjectRule:
+        phpstan.rules.rule: %devStandards.rules.clockInDataObject%
     Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule:
         phpstan.rules.rule: %devStandards.rules.genericExceptionInDomain%
     Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule:
