@@ -55,7 +55,7 @@ final class CurrentTimeOutsideClockRule implements Rule
 
     private const array FROM_FORMAT_FUNCTIONS = ['date_create_from_format', 'date_create_immutable_from_format'];
 
-    private const string SQL_CLOCK_PATTERN = '/\b(CURRENT_DATE|CURRENT_TIME|CURRENT_TIMESTAMP|UTC_DATE|UTC_TIME|UTC_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\b|\b(NOW|CURDATE|CURTIME|SYSDATE)\s*\(/i';
+    private const string SQL_CLOCK_PATTERN = '/\b(CURRENT_DATE|CURRENT_TIME|CURRENT_TIMESTAMP|UTC_DATE|UTC_TIME|UTC_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\b|\b(NOW|CURDATE|CURTIME|SYSDATE)\s*\(\s*(?:\d+\s*)?\)/i';
 
     /**
      * @param list<string> $allowedClasses classes that have to follow the real clock
