@@ -39,6 +39,29 @@ final readonly class CodeLayout
             || ($scope->isInClass() && $this->isTest($scope->getClassReflection()->getName()));
     }
 
+    public function isInOwnCode(Scope $scope): bool
+    {
+        return $this->isOwn($scope->getNamespace() . '\\') && !$this->isInTest($scope);
+    }
+
+    /**
+     * An implementation of a `ClockInterface` is the one place that works with the real clock.
+     */
+    public function isInClock(Scope $scope): bool
+    {
+        if (!$scope->isInClass()) {
+            return false;
+        }
+
+        foreach ($scope->getClassReflection()->getInterfaces() as $interface) {
+            if (\str_ends_with($interface->getName(), '\\ClockInterface')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function isDomainOrApplication(string $className): bool
     {
         return $this->isOwn($className)

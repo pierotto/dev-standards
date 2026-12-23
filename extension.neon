@@ -14,6 +14,7 @@ parameters:
             currentTimeOutsideClock: true
             foreignClock: true
             dateArithmeticOutsideClock: true
+            timezoneOutsideClock: true
             genericExceptionInDomain: true
             hardcodedUserFacingString: true
             entityOrServiceInTwigContext: true
@@ -36,6 +37,7 @@ parametersSchema:
             currentTimeOutsideClock: bool()
             foreignClock: bool()
             dateArithmeticOutsideClock: bool()
+            timezoneOutsideClock: bool()
             genericExceptionInDomain: bool()
             hardcodedUserFacingString: bool()
             entityOrServiceInTwigContext: bool()
@@ -64,6 +66,7 @@ services:
             allowedClasses: %devStandards.realClockClasses%
     - Pierotto\DevStandards\PHPStan\Rules\Clock\NoForeignClockRule
     - Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule
+    - Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule
     - Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule
     - Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule
     - Pierotto\DevStandards\PHPStan\Rules\Twig\NoEntityOrServiceInTwigContextRule
@@ -94,6 +97,8 @@ conditionalTags:
         phpstan.rules.rule: %devStandards.rules.foreignClock%
     Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule:
         phpstan.rules.rule: %devStandards.rules.dateArithmeticOutsideClock%
+    Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule:
+        phpstan.rules.rule: %devStandards.rules.timezoneOutsideClock%
     Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule:
         phpstan.rules.rule: %devStandards.rules.genericExceptionInDomain%
     Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule:

@@ -6,31 +6,35 @@ namespace Pierotto\DevStandards\PHPStan\Rules\Clock;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
-use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
-use PHPStan\Type\ObjectType;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
 
 /**
- * Forbids `modify()`, `add()` and `sub()` on a DateTimeImmutable and `new \DateInterval` in the Domain
- * and Application layers. Date arithmetic there goes through the project's ClockInterface.
+ * Forbids moving a date and creating a `\DateInterval` anywhere but in an implementation of a
+ * `ClockInterface`. An entity, a `Dto` or a `ValueObject` cannot be given a clock, so it is given the
+ * computed date.
  *
- * A `Dto` or `ValueObject` is exempt: it cannot be given a service, and it works with the date it holds.
+ * `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()` and `diff()` are allowed.
  *
  * @implements Rule<CallLike>
  */
 final class NoDateArithmeticOutsideClockRule implements Rule
 {
-    private const array FORBIDDEN_METHODS = ['modify', 'add', 'sub'];
+    private readonly DateCallFinder $dateCallFinder;
 
     public function __construct(
         private readonly CodeLayout $codeLayout,
     ) {
+        $this->dateCallFinder = new DateCallFinder(
+            \DateInterval::class,
+            [
+                \DateTimeInterface::class => ['modify', 'add', 'sub'],
+                \DateInterval::class => ['createfromdatestring'],
+            ],
+            ['date_add', 'date_sub', 'date_modify', 'date_interval_create_from_date_string'],
+        );
     }
 
     public function getNodeType(): string
@@ -38,60 +42,22 @@ final class NoDateArithmeticOutsideClockRule implements Rule
         return CallLike::class;
     }
 
-    /**
-     * @return list<RuleError>
-     */
     public function processNode(Node $node, Scope $scope): array
     {
-        if (!$scope->isInClass()) {
+        if (!$this->codeLayout->isInOwnCode($scope) || $this->codeLayout->isInClock($scope)) {
             return [];
         }
 
-        $currentClass = $scope->getClassReflection()->getName();
-        if (!$this->codeLayout->isDomainOrApplication($currentClass) || $this->codeLayout->isDataObject($currentClass)) {
-            return [];
-        }
-
-        $forbidden = match (true) {
-            $node instanceof MethodCall => $this->findForbiddenMethod($node, $scope),
-            $node instanceof New_ => $this->findInterval($node, $scope),
-            default => null,
-        };
-
-        if (null === $forbidden) {
+        $call = $this->dateCallFinder->find($node, $scope);
+        if (null === $call) {
             return [];
         }
 
         return [
             RuleErrorBuilder::message(\sprintf(
-                '`%s` is forbidden in Domain/Application, use `ClockInterface` (addDays, subDays, addMinutes, ...) so dates stay testable and timezone-safe.',
-                $forbidden,
-            ))
-                ->identifier('ddd.dateArithmeticOutsideClock')
-                ->build(),
+                '%s is date arithmetic outside the clock. Use ClockInterface (addDays(), subDays(), addMinutes(), ...), or pass in the computed date where a clock cannot be injected.',
+                $call,
+            ))->identifier('ddd.dateArithmeticOutsideClock')->build(),
         ];
-    }
-
-    private function findForbiddenMethod(MethodCall $node, Scope $scope): ?string
-    {
-        if (!$node->name instanceof Identifier) {
-            return null;
-        }
-
-        $method = $node->name->toLowerString();
-        if (!\in_array($method, self::FORBIDDEN_METHODS, true)) {
-            return null;
-        }
-
-        return (new ObjectType(\DateTimeImmutable::class))->isSuperTypeOf($scope->getType($node->var))->yes()
-            ? \sprintf('DateTimeImmutable::%s()', $method)
-            : null;
-    }
-
-    private function findInterval(New_ $node, Scope $scope): ?string
-    {
-        return (new ObjectType(\DateInterval::class))->isSuperTypeOf($scope->getType($node))->yes()
-            ? 'new \DateInterval'
-            : null;
     }
 }
