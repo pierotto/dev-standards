@@ -1,0 +1,17 @@
+includes:
+    - ../../vendor/phpstan/phpstan-doctrine/extension.neon
+    - ../../vendor/phpstan/phpstan-doctrine/rules.neon
+    - ../../extension.neon
+
+parameters:
+    level: 0
+    paths:
+        - Fixture/AssociationMapping.php
+    tmpDir: ../../var/phpstan-association-mapping
+    doctrine:
+        objectManagerLoader: object-manager.php
+    ignoreErrors:
+        # Proves that the patterns of the package are added to those of the project.
+        -
+            message: '#::\$ignoredByProject type mapping mismatch#'
+            identifier: doctrine.associationType

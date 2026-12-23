@@ -11,14 +11,20 @@ final class QueryUseCase
     public function execute(EntityManagerInterface $entityManager, UnrelatedRegistry $registry): void
     {
         $entityManager->createQuery('SELECT 1'); // error
+        $entityManager->createQueryBuilder(); // error
         $entityManager->getRepository(\stdClass::class); // error
         $registry->getRepository();
+        $registry->createQueryBuilder();
     }
 }
 
 final class UnrelatedRegistry
 {
     public function getRepository(): void
+    {
+    }
+
+    public function createQueryBuilder(): void
     {
     }
 }

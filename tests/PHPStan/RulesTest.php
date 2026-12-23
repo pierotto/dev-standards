@@ -9,6 +9,8 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\CurrentTimeOutsideClockRule;
+use Pierotto\DevStandards\PHPStan\Rules\Clock\NoClockParameterInDataObjectRule;
+use Pierotto\DevStandards\PHPStan\Rules\Clock\NoClockPropertyInDataObjectRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoDateArithmeticOutsideClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoForeignClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule;
@@ -54,7 +56,7 @@ final class RulesTest extends RuleTestCase
 
         \sort($reported);
 
-        self::assertSame($this->markedLines($file, $marker), $reported);
+        self::assertSame(FixtureFile::markedLines($file, $marker), $reported);
     }
 
     /**
@@ -78,6 +80,8 @@ final class RulesTest extends RuleTestCase
         yield 'foreign clock in a clock interface' => [NoForeignClockRule::class, 'foreignClock', 'ClockInterface'];
         yield 'date arithmetic' => [NoDateArithmeticOutsideClockRule::class, 'dateArithmeticOutsideClock', 'DateArithmetic'];
         yield 'timezone' => [NoTimezoneOutsideClockRule::class, 'timezoneOutsideClock', 'Timezone'];
+        yield 'clock parameter in a data object' => [NoClockParameterInDataObjectRule::class, 'clockInDataObject', 'ClockInDataObject', 'parameter'];
+        yield 'clock property in a data object' => [NoClockPropertyInDataObjectRule::class, 'clockInDataObject', 'ClockInDataObject', 'property'];
         yield 'generic exception' => [NoGenericExceptionInDomainRule::class, 'genericExceptionInDomain', 'GenericException'];
         yield 'http exception' => [NoHardcodedHttpExceptionMessageRule::class, 'hardcodedUserFacingString', 'HttpException'];
         yield 'twig context' => [NoEntityOrServiceInTwigContextRule::class, 'entityOrServiceInTwigContext', 'TwigContext'];
@@ -104,25 +108,5 @@ final class RulesTest extends RuleTestCase
     protected function getRule(): Rule
     {
         return self::getContainer()->getByType($this->ruleClass);
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function markedLines(string $file, string $marker): array
-    {
-        $lines = [];
-        foreach (\file($file) ?: [] as $index => $line) {
-            if (1 !== \preg_match('#// (.+)$#', $line, $comment)) {
-                continue;
-            }
-
-            $count = \preg_match_all('#\b' . $marker . '\b#', $comment[1]);
-            for ($i = 0; $i < $count; ++$i) {
-                $lines[] = $index + 1;
-            }
-        }
-
-        return $lines;
     }
 }
