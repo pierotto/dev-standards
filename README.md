@@ -3,7 +3,7 @@
 One coding standard and one set of architecture rules for layered Symfony applications:
 
 - a PHP CS Fixer configuration
-- PHPStan rules for entities, repositories, handlers, the clock, exceptions and templates
+- PHPStan rules for entities, repositories, handlers, the clock, exceptions, templates and test code
 
 ## Installation
 
@@ -69,6 +69,7 @@ parameters:
 | `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed |
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |
+| `ddd.testLibraryInSource` | any use of PHPUnit, Zenstruck Foundry, Faker, DAMA DoctrineTestBundle and `Symfony\Bundle\FrameworkBundle\Test\*` in the application; factories, stories and test cases belong to `App\Tests`; reported once per class and file |
 
 Code in `App\Tests` is not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
 
