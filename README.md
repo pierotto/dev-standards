@@ -3,7 +3,7 @@
 One coding standard and one set of architecture rules for layered Symfony applications:
 
 - a PHP CS Fixer configuration
-- PHPStan rules for layers, entities, repositories, handlers, the clock, exceptions, templates and test code
+- PHPStan rules for layers, entities, repositories, handlers, the clock, exceptions, templates, text and test code
 
 ## Installation
 
@@ -75,6 +75,7 @@ parameters:
 | `ddd.flushOutsideUseCase` | `flush()` on a Doctrine `ObjectManager` in any layer outside `Application\UseCase`, `Application\Transaction` and a listener or a subscriber in Infrastructure; `persist()` and `remove()` are allowed, and a message handler is left to `ddd.persistFlushInHandler` |
 | `ddd.httpExceptionInDomain` | anything from `Symfony\Component\HttpKernel\Exception` in Domain and Application, except an `#[AsMessageHandler]` |
 | `ddd.invokableServiceCall` | calling an object of an own class as a function, `($this->publishOrder)($order)` or `->__invoke()`; give the class a method with a name, `__invoke()` stays for callers outside the application. A closure, an object from a library and `$this` are allowed |
+| `ddd.symfonyStringOutsideStrings` | any use of `Symfony\Component\String\*` in any layer, the functions `u()`, `b()` and `s()` and an injected `SluggerInterface` included; use `Strings` of `pierotto/symfony-core`, the only class that is exempt; reported once per class or function and file |
 
 Code in `App\Tests` is not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
 
@@ -116,6 +117,14 @@ To adopt the rules in an existing application, put the current violations into a
 - Set the timezone of the application in its configuration, not in code.
 
 `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()` and `diff()` are allowed.
+
+### Text
+
+`ddd.symfonyStringOutsideStrings` needs `Pierotto\SymfonyCore\Domain\Utils\Strings`, which `pierotto/symfony-core` has since 2.4.0. Before upgrading to a version with this rule:
+
+- Require `pierotto/symfony-core` 2.4.0 or newer and replace every direct use of `symfony/string` with `Strings`.
+- Check the addresses that are already published. Where the slugger has a locale, pass it to `Strings::slug()` as the second argument, available since `pierotto/symfony-core` 2.13.0. Without it the slugs differ: `&` becomes `and` in English and `ü` becomes `ue` in German.
+- To postpone the change, turn the rule off with `symfonyStringOutsideStrings: false`.
 
 ### Associations typed by an interface
 
