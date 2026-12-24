@@ -3,7 +3,7 @@
 One coding standard and one set of architecture rules for layered Symfony applications:
 
 - a PHP CS Fixer configuration
-- PHPStan rules for entities, repositories, handlers, the clock, exceptions, templates and test code
+- PHPStan rules for entities, repositories, handlers, the clock, exceptions, templates, text and test code
 
 ## Installation
 
@@ -70,6 +70,7 @@ parameters:
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |
 | `ddd.testLibraryInSource` | any use of PHPUnit, Zenstruck Foundry, Faker, DAMA DoctrineTestBundle and `Symfony\Bundle\FrameworkBundle\Test\*` in the application; factories, stories and test cases belong to `App\Tests`; reported once per class and file |
+| `ddd.symfonyStringOutsideStrings` | any use of `Symfony\Component\String\*` in any layer, the functions `u()`, `b()` and `s()` and an injected `SluggerInterface` included; use `Strings` of `pierotto/symfony-core`, the only class that is exempt; reported once per class or function and file |
 
 Code in `App\Tests` is not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
 
@@ -98,6 +99,14 @@ To adopt the rules in an existing application, put the current violations into a
 - Set the timezone of the application in its configuration, not in code.
 
 `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()` and `diff()` are allowed.
+
+### Text
+
+`ddd.symfonyStringOutsideStrings` needs `Pierotto\SymfonyCore\Domain\Utils\Strings`, which `pierotto/symfony-core` has since 2.4.0. Before upgrading to a version with this rule:
+
+- Require `pierotto/symfony-core` 2.4.0 or newer and replace every direct use of `symfony/string` with `Strings`.
+- Check the addresses that are already published. `Strings::slug()` knows no locale, while a slugger with one gives different slugs: `&` becomes `and` in English and `ü` becomes `ue` in German. Keep the stored slugs or redirect the old addresses.
+- To postpone the change, turn the rule off with `symfonyStringOutsideStrings: false`.
 
 ### Associations typed by an interface
 
