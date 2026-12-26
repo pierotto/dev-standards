@@ -6,11 +6,17 @@ namespace Pierotto\DevStandards\PHPStan\Rules\Twig;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\ObjectType;
+use PHPStan\Type\TypeCombinator;
+use Pierotto\DevStandards\PHPStan\ArrayReceiverVisitor;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
+use Psr\Log\LoggerInterface;
 
 /**
  * Forbids collecting an entity, a Doctrine collection or a service into an array built by the
@@ -19,7 +25,7 @@ use Pierotto\DevStandards\PHPStan\CodeLayout;
  * `NoEntityOrServiceInTwigContextRule` guards the `context()` and `render()` call itself, but a
  * context is usually assembled one or two calls earlier, in a `*ContextFactory` or a `*Mailer`,
  * and handed on as `array<string, mixed>`, where phpstan can no longer see what is inside. Every
- * array literal in those namespaces is therefore treated as template data.
+ * array literal in those namespaces is therefore treated as template data, except the context of a log.
  *
  * @implements Rule<Array_>
  */
@@ -53,6 +59,10 @@ final class NoEntityOrServiceInMailPayloadRule implements Rule
             return [];
         }
 
+        if ($this->isLogContext($node, $scope)) {
+            return [];
+        }
+
         $forbiddenClasses = $this->twigContextTypeAnalyser->findForbiddenClasses($scope->getType($node));
         if ([] === $forbiddenClasses) {
             return [];
@@ -66,5 +76,18 @@ final class NoEntityOrServiceInMailPayloadRule implements Rule
                 ->identifier('ddd.entityOrServiceInTwigContext')
                 ->build(),
         ];
+    }
+
+    private function isLogContext(Array_ $array, Scope $scope): bool
+    {
+        $receiver = $array->getAttribute(ArrayReceiverVisitor::RECEIVER);
+        if (!$receiver instanceof MethodCall || !$receiver->name instanceof Identifier) {
+            return false;
+        }
+
+        $loggerType = new ObjectType(LoggerInterface::class);
+
+        return $loggerType->hasMethod($receiver->name->toString())->yes()
+            && $loggerType->isSuperTypeOf(TypeCombinator::removeNull($scope->getType($receiver->var)))->yes();
     }
 }

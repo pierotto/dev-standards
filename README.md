@@ -66,7 +66,7 @@ parameters:
 | `ddd.clockInDataObject` | a parameter of a method or a property typed as a `Psr\Clock\ClockInterface` or its descendant in a `Dto`, a `ValueObject`, an `#[ORM\Entity]` and an `#[ORM\Embeddable]` |
 | `ddd.genericExceptionInDomain` | creating a generic SPL exception in Domain and Application |
 | `ddd.hardcodedUserFacingString` | an HTTP exception whose message does not come from the translator; a `ConstraintViolationListInterface` in its place is allowed |
-| `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed |
+| `ddd.entityOrServiceInTwigContext` | an entity, a collection or a service in the data of a template, a mail or a PDF, including `render()`, `renderView()`, `renderBlock()` and `renderBlockView()` of a controller extending `AbstractController`; forms and classes from `Dto`, `ValueObject` and `Http\View` are allowed, and so is an array passed to a method of `Psr\Log\LoggerInterface` |
 | `ddd.propertyNameMatchesType` | an injected property not named after its type |
 | `ddd.inlineFqnUsage` | an inline `\App\…` name instead of `use` |
 | `ddd.testLibraryInSource` | any use of PHPUnit, Zenstruck Foundry, Faker, DAMA DoctrineTestBundle and `Symfony\Bundle\FrameworkBundle\Test\*` in the application; factories, stories and test cases belong to `App\Tests`; reported once per class and file |
