@@ -67,6 +67,10 @@ services:
         arguments:
             namespace: %devStandards.namespace%
     - Pierotto\DevStandards\PHPStan\ClassUseFinder
+    -
+        class: Pierotto\DevStandards\PHPStan\ArrayReceiverVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
     - Pierotto\DevStandards\PHPStan\Rules\Twig\TwigContextTypeAnalyser
     - Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule
     - Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistInRepositoryCreateRule
