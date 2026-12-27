@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pierotto\DevStandards\Tests\PHPStan;
 
 use PhpParser\Node;
+use PHPStan\Analyser\Error;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,9 +17,13 @@ use Pierotto\DevStandards\PHPStan\Rules\Clock\NoForeignClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Clock\NoTimezoneOutsideClockRule;
 use Pierotto\DevStandards\PHPStan\Rules\Exception\NoGenericExceptionInDomainRule;
 use Pierotto\DevStandards\PHPStan\Rules\Exception\NoHardcodedHttpExceptionMessageRule;
+use Pierotto\DevStandards\PHPStan\Rules\Exception\NoHttpExceptionInDomainRule;
+use Pierotto\DevStandards\PHPStan\Rules\Layer\NoInfrastructureInApplicationRule;
+use Pierotto\DevStandards\PHPStan\Rules\Layer\NoOuterLayerInDomainRule;
 use Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule;
 use Pierotto\DevStandards\PHPStan\Rules\Naming\PropertyNameMatchesTypeRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoDoctrineQueryOutsideRepositoryRule;
+use Pierotto\DevStandards\PHPStan\Rules\Orm\NoFlushOutsideUseCaseRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistFlushInHandlerRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistInRepositoryCreateRule;
@@ -90,6 +95,10 @@ final class RulesTest extends RuleTestCase
         yield 'property name' => [PropertyNameMatchesTypeRule::class, 'propertyNameMatchesType', 'PropertyName'];
         yield 'inline fqn' => [NoInlineFqnUsageRule::class, 'inlineFqnUsage', 'InlineFqn'];
         yield 'test library' => [NoTestLibraryInSourceRule::class, 'testLibraryInSource', 'TestLibrary'];
+        yield 'outer layer in domain' => [NoOuterLayerInDomainRule::class, 'outerLayerInDomain', 'DomainLayer'];
+        yield 'infrastructure in application' => [NoInfrastructureInApplicationRule::class, 'infrastructureInApplication', 'ApplicationLayer'];
+        yield 'flush outside a use case' => [NoFlushOutsideUseCaseRule::class, 'flushOutsideUseCase', 'Flush'];
+        yield 'http exception in domain and application' => [NoHttpExceptionInDomainRule::class, 'httpExceptionInDomain', 'HttpExceptionLayer'];
         yield 'new entity in test code' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'TestCode'];
         yield 'persist in create in test code' => [NoPersistInRepositoryCreateRule::class, 'persistInRepositoryCreate', 'TestCode'];
         yield 'write methods in test code' => [NoWriteMethodsInRepositoryRule::class, 'writeMethodsInRepository', 'TestCode'];
@@ -100,6 +109,20 @@ final class RulesTest extends RuleTestCase
         yield 'current time in test code' => [CurrentTimeOutsideClockRule::class, 'currentTimeOutsideClock', 'TestCode'];
         yield 'twig context in test code' => [NoEntityOrServiceInTwigContextRule::class, 'entityOrServiceInTwigContext', 'TestCode'];
         yield 'mail payload in test code' => [NoEntityOrServiceInMailPayloadRule::class, 'entityOrServiceInTwigContext', 'TestCode'];
+    }
+
+    /**
+     * The fixture has a `flush()` in a handler, which NoPersistFlushInHandlerRule reports, and one in a class
+     * that is a handler only by its name.
+     */
+    public function testLeavesFlushInHandlerToItsOwnRule(): void
+    {
+        $this->ruleClass = NoFlushOutsideUseCaseRule::class;
+        $file = __DIR__ . '/Fixture/PersistInHandler.php';
+
+        $lines = \array_map(static fn (Error $error): ?int => $error->getLine(), $this->gatherAnalyserErrors([$file]));
+
+        self::assertSame(FixtureFile::markedLines($file, 'outside'), $lines);
     }
 
     public static function getAdditionalConfigFiles(): array

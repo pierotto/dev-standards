@@ -30,6 +30,10 @@ parameters:
             propertyNameMatchesType: true
             inlineFqnUsage: true
             testLibraryInSource: true
+            outerLayerInDomain: true
+            infrastructureInApplication: true
+            flushOutsideUseCase: true
+            httpExceptionInDomain: true
     ignoreErrors:
         # Doctrine resolves an interface to its entity before phpstan-doctrine compares the types.
         # The opposite direction, "database can contain", stays reported: it is where an entity that
@@ -66,6 +70,10 @@ parametersSchema:
             propertyNameMatchesType: bool()
             inlineFqnUsage: bool()
             testLibraryInSource: bool()
+            outerLayerInDomain: bool()
+            infrastructureInApplication: bool()
+            flushOutsideUseCase: bool()
+            httpExceptionInDomain: bool()
         ])
     ])
 
@@ -75,6 +83,7 @@ services:
         arguments:
             namespace: %devStandards.namespace%
     - Pierotto\DevStandards\PHPStan\ClassUseFinder
+    - Pierotto\DevStandards\PHPStan\MessageHandlerDetector
     -
         class: Pierotto\DevStandards\PHPStan\ArrayReceiverVisitor
         tags:
@@ -105,6 +114,10 @@ services:
     - Pierotto\DevStandards\PHPStan\Rules\Naming\PropertyNameMatchesTypeRule
     - Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule
     - Pierotto\DevStandards\PHPStan\Rules\Test\NoTestLibraryInSourceRule
+    - Pierotto\DevStandards\PHPStan\Rules\Layer\NoOuterLayerInDomainRule
+    - Pierotto\DevStandards\PHPStan\Rules\Layer\NoInfrastructureInApplicationRule
+    - Pierotto\DevStandards\PHPStan\Rules\Orm\NoFlushOutsideUseCaseRule
+    - Pierotto\DevStandards\PHPStan\Rules\Exception\NoHttpExceptionInDomainRule
 
 conditionalTags:
     Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule:
@@ -149,3 +162,11 @@ conditionalTags:
         phpstan.rules.rule: %devStandards.rules.inlineFqnUsage%
     Pierotto\DevStandards\PHPStan\Rules\Test\NoTestLibraryInSourceRule:
         phpstan.rules.rule: %devStandards.rules.testLibraryInSource%
+    Pierotto\DevStandards\PHPStan\Rules\Layer\NoOuterLayerInDomainRule:
+        phpstan.rules.rule: %devStandards.rules.outerLayerInDomain%
+    Pierotto\DevStandards\PHPStan\Rules\Layer\NoInfrastructureInApplicationRule:
+        phpstan.rules.rule: %devStandards.rules.infrastructureInApplication%
+    Pierotto\DevStandards\PHPStan\Rules\Orm\NoFlushOutsideUseCaseRule:
+        phpstan.rules.rule: %devStandards.rules.flushOutsideUseCase%
+    Pierotto\DevStandards\PHPStan\Rules\Exception\NoHttpExceptionInDomainRule:
+        phpstan.rules.rule: %devStandards.rules.httpExceptionInDomain%

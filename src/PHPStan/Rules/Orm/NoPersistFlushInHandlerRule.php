@@ -9,13 +9,12 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
-use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
-use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Pierotto\DevStandards\PHPStan\MessageHandlerDetector;
 
 /**
  * Forbids `persist()`, `flush()` and `remove()` on an entity manager inside a Messenger handler. A
@@ -32,6 +31,7 @@ final class NoPersistFlushInHandlerRule implements Rule
 
     public function __construct(
         private readonly CodeLayout $codeLayout,
+        private readonly MessageHandlerDetector $messageHandlerDetector,
     ) {
     }
 
@@ -62,7 +62,7 @@ final class NoPersistFlushInHandlerRule implements Rule
             return [];
         }
 
-        if (!$this->isMessageHandler($scope->getClassReflection())) {
+        if (!$this->messageHandlerDetector->isMessageHandler($scope->getClassReflection())) {
             return [];
         }
 
@@ -80,26 +80,5 @@ final class NoPersistFlushInHandlerRule implements Rule
                 ->identifier('ddd.persistFlushInHandler')
                 ->build(),
         ];
-    }
-
-    /**
-     * Symfony accepts the attribute on the class or on the individual handling method, so both
-     * are worth looking at.
-     */
-    private function isMessageHandler(ClassReflection $classReflection): bool
-    {
-        $nativeReflection = $classReflection->getNativeReflection();
-
-        if ([] !== $nativeReflection->getAttributes(AsMessageHandler::class)) {
-            return true;
-        }
-
-        foreach ($nativeReflection->getMethods() as $method) {
-            if ([] !== $method->getAttributes(AsMessageHandler::class)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

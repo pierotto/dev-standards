@@ -33,6 +33,6 @@ final class WebhookHandler
 {
     public function handle(EntityManagerInterface $entityManager): void
     {
-        $entityManager->flush();
+        $entityManager->flush(); // outside
     }
 }

@@ -13,6 +13,7 @@ use PhpParser\NodeFinder;
 
 /**
  * Finds every name a namespace refers to, each once: on its import, or on its first use when it has none.
+ * An import that only shortens other names (`use App\Order;` for `Order\Item`) is not a use of its own.
  */
 final readonly class ClassUseFinder
 {
@@ -23,18 +24,38 @@ final readonly class ClassUseFinder
      */
     public function findFirst(Namespace_ $namespace, array $ignored = []): array
     {
-        $uses = $this->findImports($namespace);
+        $names = (new NodeFinder())->findInstanceOf($namespace->stmts, FullyQualified::class);
+        $uses = $this->removeNamespaceImports($this->findImports($namespace), $names);
         foreach ($ignored as $name) {
             unset($uses[$name->toLowerString()]);
         }
 
-        foreach ((new NodeFinder())->findInstanceOf($namespace->stmts, FullyQualified::class) as $name) {
+        foreach ($names as $name) {
             if (!\in_array($name, $ignored, true)) {
                 $uses[$name->toLowerString()] ??= [$name->toString(), $name->getStartLine()];
             }
         }
 
         return $uses;
+    }
+
+    /**
+     * @param array<string, array{string, int}> $imports
+     * @param array<FullyQualified> $names
+     *
+     * @return array<string, array{string, int}>
+     */
+    private function removeNamespaceImports(array $imports, array $names): array
+    {
+        $used = \array_map(static fn (FullyQualified $name): string => $name->toLowerString(), $names);
+        $shortened = \array_filter($used, static fn (string $name): bool => !isset($imports[$name]));
+
+        return \array_filter(
+            $imports,
+            static fn (string $import): bool => \in_array($import, $used, true)
+                || !\array_any($shortened, static fn (string $name): bool => \str_starts_with($name, $import . '\\')),
+            \ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**

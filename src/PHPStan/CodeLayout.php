@@ -8,11 +8,18 @@ use PHPStan\Analyser\Scope;
 
 /**
  * Tells the layer of a class from its namespace. The layer may come before the module
- * (`App\Domain\Order`) or after it (`App\Order\Domain`); the first layer in the name counts.
+ * (`App\Domain\Order`) or after it (`App\Order\Domain`); the first layer in the name counts. The last
+ * part is the name of the class itself, so a namespace is passed with a trailing backslash.
  */
 final readonly class CodeLayout
 {
-    private const string LAYER = '#\\\(Domain|Application|Infrastructure)(?:\\\|$)#';
+    public const string DOMAIN = 'Domain';
+
+    public const string APPLICATION = 'Application';
+
+    public const string INFRASTRUCTURE = 'Infrastructure';
+
+    private const string LAYER = '#\\\(Domain|Application|Infrastructure)\\\#';
 
     private string $namespacePrefix;
 
@@ -64,9 +71,28 @@ final readonly class CodeLayout
 
     public function isDomainOrApplication(string $className): bool
     {
-        return $this->isOwn($className)
-            && 1 === \preg_match(self::LAYER, $className, $match)
-            && 'Infrastructure' !== $match[1];
+        return \in_array($this->findLayer($className), [self::DOMAIN, self::APPLICATION], true);
+    }
+
+    /**
+     * @return self::*|null null for a test, for a class from elsewhere and for own code without a layer
+     */
+    public function findLayer(string $className): ?string
+    {
+        if (!$this->isOwn($className) || 1 !== \preg_match(self::LAYER, $className, $match)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+
+    /**
+     * The folder may also follow a module, as in `App\Application\Order\UseCase`.
+     */
+    public function isInApplicationFolder(string $className, string ...$folders): bool
+    {
+        return self::APPLICATION === $this->findLayer($className)
+            && 1 === \preg_match('#\\\Application\\\(?:\w+\\\)*(?:' . \implode('|', $folders) . ')\\\#', $className);
     }
 
     public function isDataObject(string $className): bool
