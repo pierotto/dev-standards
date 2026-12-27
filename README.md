@@ -104,3 +104,25 @@ To adopt the rules in an existing application, put the current violations into a
 With `resolve_target_entities`, `phpstan/phpstan-doctrine` reports a "type mapping mismatch" for every association typed by an interface, because Doctrine has already replaced the interface with the entity. The extension ignores this error (`doctrine.associationType`) for a single entity and for a collection, so remove a pattern for it from the `ignoreErrors` or the baseline of the project: PHPStan would report it as unmatched. The interface is recognised by the suffix `Interface`.
 
 A difference in `null`, an entity that does not implement the interface and any other mismatch stay reported. `phpstan/phpstan-doctrine` is optional.
+
+### Strict rules
+
+`phpstan/phpstan-strict-rules` comes with this package and is active in both ways of installation. An application does not need it in its own `composer.json` and must not include its `rules.neon`: PHPStan would stop with "This file is included multiple times". The `level` stays in the configuration of the application.
+
+All its rules are on except three. They forbid only a way of writing, mostly used on purpose on a value whose type is known:
+
+| Setting | Would forbid |
+|---|---|
+| `disallowedShortTernary` | `$a ?: $b` |
+| `disallowedEmpty` | `empty($a)` |
+| `strictArrayFilter` | `array_filter($a)` without a callback |
+
+Change any of them in the application:
+
+```neon
+parameters:
+    strictRules:
+        disallowedEmpty: true
+```
+
+An application that ignored errors of these three in its `ignoreErrors` or baseline has to remove those entries, PHPStan would report them as unmatched. Take over the remaining new findings with a new baseline.

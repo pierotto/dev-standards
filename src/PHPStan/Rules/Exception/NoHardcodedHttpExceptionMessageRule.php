@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ParameterReflection;
+use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
@@ -90,7 +90,7 @@ final class NoHardcodedHttpExceptionMessageRule implements Rule
     }
 
     /**
-     * @return list<RuleError>
+     * @return list<IdentifierRuleError>
      */
     public function processNode(Node $node, Scope $scope): array
     {
@@ -201,7 +201,7 @@ final class NoHardcodedHttpExceptionMessageRule implements Rule
         return $httpExceptionInterfaceType->isSuperTypeOf($instantiatedType)->yes();
     }
 
-    private function buildError(string $exceptionFqcn): RuleError
+    private function buildError(string $exceptionFqcn): IdentifierRuleError
     {
         $shortName = \substr((string) \strrchr('\\' . $exceptionFqcn, '\\'), 1);
 

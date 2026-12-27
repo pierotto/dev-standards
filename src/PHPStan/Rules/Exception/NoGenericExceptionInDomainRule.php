@@ -7,8 +7,8 @@ namespace Pierotto\DevStandards\PHPStan\Rules\Exception;
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
 use PHPStan\Analyser\Scope;
+use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
 
@@ -38,7 +38,7 @@ final class NoGenericExceptionInDomainRule implements Rule
     }
 
     /**
-     * @return list<RuleError>
+     * @return list<IdentifierRuleError>
      */
     public function processNode(Node $node, Scope $scope): array
     {

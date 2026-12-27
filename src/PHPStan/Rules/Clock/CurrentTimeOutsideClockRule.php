@@ -153,7 +153,7 @@ final class CurrentTimeOutsideClockRule implements Rule
             $node->parts,
         );
 
-        if (!\preg_match(self::SQL_CLOCK_PATTERN, \implode('', $parts), $match)) {
+        if (1 !== \preg_match(self::SQL_CLOCK_PATTERN, \implode('', $parts), $match)) {
             return null;
         }
 

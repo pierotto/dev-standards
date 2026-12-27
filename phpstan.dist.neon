@@ -9,6 +9,7 @@ parameters:
         - tests
     excludePaths:
         - tests/PHPStan/Fixture
+        - tests/PHPStan/generated-config.php
     tmpDir: var/phpstan
     devStandards:
         namespace: Pierotto\DevStandards
