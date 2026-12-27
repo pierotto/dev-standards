@@ -12,6 +12,12 @@ use PHPStan\Analyser\Scope;
  */
 final readonly class CodeLayout
 {
+    public const string DOMAIN = 'Domain';
+
+    public const string APPLICATION = 'Application';
+
+    public const string INFRASTRUCTURE = 'Infrastructure';
+
     private const string LAYER = '#\\\(Domain|Application|Infrastructure)(?:\\\|$)#';
 
     private string $namespacePrefix;
@@ -64,9 +70,28 @@ final readonly class CodeLayout
 
     public function isDomainOrApplication(string $className): bool
     {
-        return $this->isOwn($className)
-            && 1 === \preg_match(self::LAYER, $className, $match)
-            && 'Infrastructure' !== $match[1];
+        return \in_array($this->findLayer($className), [self::DOMAIN, self::APPLICATION], true);
+    }
+
+    /**
+     * @return self::*|null null for a test, for a class from elsewhere and for own code without a layer
+     */
+    public function findLayer(string $className): ?string
+    {
+        if (!$this->isOwn($className) || 1 !== \preg_match(self::LAYER, $className, $match)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+
+    /**
+     * The folder may also follow a module, as in `App\Application\Order\UseCase`.
+     */
+    public function isInApplicationFolder(string $className, string ...$folders): bool
+    {
+        return self::APPLICATION === $this->findLayer($className)
+            && 1 === \preg_match('#\\\Application\\\(?:\w+\\\)*(?:' . \implode('|', $folders) . ')\\\#', $className);
     }
 
     public function isDataObject(string $className): bool

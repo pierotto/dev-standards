@@ -32,4 +32,24 @@ final class CodeLayoutTest extends TestCase
         yield ['Vendor\Order\Domain\Order', false];
         yield ['Application\Order\Domain\Order', false];
     }
+
+    #[DataProvider('applicationFolders')]
+    public function testRecognisesFolderInApplication(string $namespace, bool $expected): void
+    {
+        self::assertSame($expected, (new CodeLayout('App'))->isInApplicationFolder($namespace, 'UseCase', 'Transaction'));
+    }
+
+    /**
+     * @return iterable<array{string, bool}>
+     */
+    public static function applicationFolders(): iterable
+    {
+        yield ['App\Order\Application\UseCase\\', true];
+        yield ['App\Order\Application\Transaction\Import\\', true];
+        yield ['App\Application\Order\UseCase\\', true];
+        yield ['App\Order\Application\UseCaseHelper\\', false];
+        yield ['App\Order\Domain\Application\UseCase\\', false];
+        yield ['App\Order\Infrastructure\UseCase\\', false];
+        yield ['App\Tests\Order\Application\UseCase\\', false];
+    }
 }
