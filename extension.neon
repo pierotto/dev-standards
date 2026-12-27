@@ -1,4 +1,12 @@
+includes:
+    - src/PHPStan/strict-rules.php
+
 parameters:
+    strictRules:
+        # These forbid only a way of writing, not a mistake.
+        disallowedShortTernary: false
+        disallowedEmpty: false
+        strictArrayFilter: false
     devStandards:
         namespace: App
         realClockClasses: []

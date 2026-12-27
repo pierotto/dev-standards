@@ -14,8 +14,8 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UnionType;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
 
@@ -58,7 +58,7 @@ final class PropertyNameMatchesTypeRule implements Rule
     }
 
     /**
-     * @return list<RuleError>
+     * @return list<IdentifierRuleError>
      */
     public function processNode(Node $node, Scope $scope): array
     {
@@ -107,7 +107,7 @@ final class PropertyNameMatchesTypeRule implements Rule
         return 1 === \preg_match(self::SERVICE_SUFFIX_PATTERN, $shortName);
     }
 
-    private function checkParam(Param $param, Scope $scope): ?RuleError
+    private function checkParam(Param $param, Scope $scope): ?IdentifierRuleError
     {
         if (!$param->var instanceof Node\Expr\Variable || !\is_string($param->var->name)) {
             return null;

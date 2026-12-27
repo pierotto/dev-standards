@@ -119,3 +119,27 @@ To adopt the rules in an existing application, put the current violations into a
 With `resolve_target_entities`, `phpstan/phpstan-doctrine` reports a "type mapping mismatch" for every association typed by an interface, because Doctrine has already replaced the interface with the entity. The extension ignores this error (`doctrine.associationType`) for a single entity and for a collection, so remove a pattern for it from the `ignoreErrors` or the baseline of the project: PHPStan would report it as unmatched. The interface is recognised by the suffix `Interface`.
 
 A difference in `null`, an entity that does not implement the interface and any other mismatch stay reported. `phpstan/phpstan-doctrine` is optional.
+
+### Strict rules
+
+`phpstan/phpstan-strict-rules` comes with this package and is active in both ways of installation. An application does not need it in its own `composer.json` and must not include its `rules.neon`: PHPStan would stop with "This file is included multiple times". The `level` stays in the configuration of the application.
+
+This package turns three of its rules off. They forbid only a way of writing, mostly used on purpose on a value whose type is known:
+
+| Setting | Would forbid |
+|---|---|
+| `disallowedShortTernary` | `$a ?: $b` |
+| `disallowedEmpty` | `empty($a)` |
+| `strictArrayFilter` | `array_filter($a)` without a callback |
+
+The others keep their defaults: non-boolean conditions of `while` and `do-while` and the unary `+` and `-` are checked only with the `bleedingEdge.neon` of PHPStan.
+
+Turn any of the three on by its name, `allRules: true` does not do it:
+
+```neon
+parameters:
+    strictRules:
+        disallowedEmpty: true
+```
+
+An application that has used all the strict rules so far loses these three without a warning, so turn them on if you want to keep them. Otherwise remove their entries from `ignoreErrors` and the baseline and their inline `@phpstan-ignore`, PHPStan would report them as unmatched. Take over the remaining new findings with a new baseline.
