@@ -9,6 +9,10 @@ use App\Order\Application\UseCase\{CreateOrder, DeleteOrder}; // error error
 use App\Order\Domain\Dto\OrderDto;
 use App\Order\Infrastructure\Orm\Entity\Order; // error
 use App\Order\Infrastructure\Orm\Entity\OrderItem; // error
+use App\Order\Infrastructure as OuterLayer;
+use App\Order\Infrastructure\Storage;
+use App\Model\Application;
+use App\Model\Infrastructure;
 use App\Order\OrderKernel;
 use Doctrine\Common\Collections\Collection;
 
@@ -26,6 +30,11 @@ final class DomainLayer
     public function read(OrderDto $dto, Order $order, OrderKernel $kernel, Collection $items): void
     {
         describe();
+        Application::class;
+        Infrastructure::class;
+        OuterLayer\Queue\OrderQueue::class; // error
+        OuterLayer\Queue\OrderQueue::class;
+        Storage\OrderStorage::class; // error
         new CreateOrder();
         Order::class;
         \App\Order\Infrastructure\Mailer\OrderMailer::class; // error

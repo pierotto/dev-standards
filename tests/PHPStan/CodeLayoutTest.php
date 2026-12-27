@@ -29,6 +29,7 @@ final class CodeLayoutTest extends TestCase
         yield ['App\Entity\Order', false];
         yield ['App\Tests\Order\Domain\OrderTest', false];
         yield ['App\Order\DomainName', false];
+        yield ['App\Model\Domain', false];
         yield ['Vendor\Order\Domain\Order', false];
         yield ['Application\Order\Domain\Order', false];
     }

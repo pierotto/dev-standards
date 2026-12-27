@@ -8,7 +8,8 @@ use PHPStan\Analyser\Scope;
 
 /**
  * Tells the layer of a class from its namespace. The layer may come before the module
- * (`App\Domain\Order`) or after it (`App\Order\Domain`); the first layer in the name counts.
+ * (`App\Domain\Order`) or after it (`App\Order\Domain`); the first layer in the name counts. The last
+ * part is the name of the class itself, so a namespace is passed with a trailing backslash.
  */
 final readonly class CodeLayout
 {
@@ -18,7 +19,7 @@ final readonly class CodeLayout
 
     public const string INFRASTRUCTURE = 'Infrastructure';
 
-    private const string LAYER = '#\\\(Domain|Application|Infrastructure)(?:\\\|$)#';
+    private const string LAYER = '#\\\(Domain|Application|Infrastructure)\\\#';
 
     private string $namespacePrefix;
 

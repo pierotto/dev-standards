@@ -98,6 +98,8 @@ To adopt the rules in an existing application, put the current violations into a
 - An import counts even when only a PHPDoc needs it, because the code depends on the type all the same. A full name in a comment, such as `{@see \App\Order\Infrastructure\OrderMailer}`, does not.
 - A message handler is recognised by its attribute. A helper class stored next to handlers has no exception.
 - The allowed folders include their subfolders and may follow a module, as in `App\Application\Order\UseCase`.
+- `wrapInTransaction()` saves the changes too, but `ddd.flushOutsideUseCase` does not check it.
+- A `flush()` that cannot move to a use case, such as in a Doctrine listener that saves after `postFlush`, gets an inline exception with the reason instead of turning the rule off: `// @phpstan-ignore ddd.flushOutsideUseCase (saves after postFlush)`.
 - A use case calling another use case is allowed.
 
 ### Dates and timezones

@@ -8,7 +8,7 @@ use App\Order\Infrastructure\Orm\Entity\Order;
 use Faker\Generator; // error
 use PHPUnit\Framework\{Assert, TestCase}; // error error
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory; // error
-use Zenstruck\Foundry; // error
+use Zenstruck\Foundry; // the usage below is reported
 
 final class OrderFactory
 {

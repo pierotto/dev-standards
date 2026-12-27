@@ -18,6 +18,7 @@ final class OrderImporter
         $this->entityManager->persist(new \stdClass());
         $this->entityManager->remove(new \stdClass());
         $this->entityManager->flush(); // error
+        $this->entityManager->FLUSH(); // error
         $registry->getManager()->flush(); // error
         $optional?->flush(); // error
         $buffer->flush();
@@ -47,6 +48,14 @@ trait SavesChanges
     private function save(EntityManagerInterface $entityManager): void
     {
         $entityManager->flush(); // error
+    }
+}
+
+trait SavesTestChanges
+{
+    private function saveInTest(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
     }
 }
 
@@ -131,10 +140,13 @@ final class WithoutLayer
 
 namespace App\Tests\Order\Application;
 
+use App\Order\Application\Import\SavesTestChanges;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class FlushTest
 {
+    use SavesTestChanges;
+
     public function save(EntityManagerInterface $entityManager): void
     {
         $entityManager->flush();
