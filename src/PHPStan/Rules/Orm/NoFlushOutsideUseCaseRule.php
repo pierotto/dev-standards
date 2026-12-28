@@ -81,7 +81,7 @@ final class NoFlushOutsideUseCaseRule implements Rule
             }
 
             return [
-                RuleErrorBuilder::message('`flush()` on an EntityManager is not supported in a Doctrine event that runs in the middle of another save, save the changes in `postFlush`.')
+                RuleErrorBuilder::message('`flush()` on an EntityManager is not supported in a Doctrine event that runs in the middle of another save, add the changes to that save in `onFlush` with `persist()` and `computeChangeSet()`.')
                     ->identifier('ddd.flushOutsideUseCase')
                     ->build(),
             ];
