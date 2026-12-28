@@ -72,7 +72,7 @@ parameters:
 | `ddd.testLibraryInSource` | any use of PHPUnit, Zenstruck Foundry, Faker, DAMA DoctrineTestBundle and `Symfony\Bundle\FrameworkBundle\Test\*` in the application; factories, stories and test cases belong to `App\Tests`; reported once per class and file |
 | `ddd.outerLayerInDomain` | a class from Application or Infrastructure in Domain |
 | `ddd.infrastructureInApplication` | a class from Infrastructure in Application, except an `#[AsMessageHandler]` and classes in `Application\Fetcher` and `Application\Mapper` |
-| `ddd.flushOutsideUseCase` | `flush()` on a Doctrine `ObjectManager` in any layer outside `Application\UseCase` and `Application\Transaction`; `persist()` and `remove()` are allowed, and a message handler is left to `ddd.persistFlushInHandler` |
+| `ddd.flushOutsideUseCase` | `flush()` on a Doctrine `ObjectManager` in any layer outside `Application\UseCase`, `Application\Transaction` and a listener or a subscriber in Infrastructure; `persist()` and `remove()` are allowed, and a message handler is left to `ddd.persistFlushInHandler` |
 | `ddd.httpExceptionInDomain` | anything from `Symfony\Component\HttpKernel\Exception` in Domain and Application, except an `#[AsMessageHandler]` |
 | `ddd.invokableServiceCall` | calling an object of an own class as a function, `($this->publishOrder)($order)` or `->__invoke()`; give the class a method with a name, `__invoke()` stays for callers outside the application. A closure, an object from a library and `$this` are allowed |
 
@@ -100,7 +100,8 @@ To adopt the rules in an existing application, put the current violations into a
 - A message handler is recognised by its attribute. A helper class stored next to handlers has no exception.
 - The allowed folders include their subfolders and may follow a module, as in `App\Application\Order\UseCase`.
 - `wrapInTransaction()` saves the changes too, but `ddd.flushOutsideUseCase` does not check it.
-- A `flush()` that cannot move to a use case, such as in a Doctrine listener that saves after `postFlush`, gets an inline exception with the reason instead of turning the rule off: `// @phpstan-ignore ddd.flushOutsideUseCase (saves after postFlush)`.
+- `ddd.flushOutsideUseCase` recognises a listener or a subscriber by `#[AsDoctrineListener]`, `#[AsEntityListener]` or `#[AsEventListener]` on the class or its method, or by `EventSubscriberInterface` of Symfony or `EventSubscriber` of Doctrine. A name such as `OrderListener` or a tag in the service configuration is not enough.
+- In a Doctrine listener, a `flush()` written directly in `onFlush()`, `preFlush()`, `prePersist()`, `preUpdate()`, `preRemove()`, `postPersist()`, `postUpdate()` or `postRemove()` stays reported: they run inside another `flush()`, which Doctrine does not support. Collect the changes there and save them in `postFlush()`, with a guard against calling itself again. The rule goes by the name of the method, so it does not see a helper method called from them or a different name set in the attribute. A Symfony subscriber may use these names for its own events.
 - A use case calling another use case is allowed.
 
 ### Dates and timezones

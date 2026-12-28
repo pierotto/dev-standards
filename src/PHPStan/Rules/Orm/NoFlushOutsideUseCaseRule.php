@@ -9,16 +9,18 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use Pierotto\DevStandards\PHPStan\CodeLayout;
+use Pierotto\DevStandards\PHPStan\EventListenerDetector;
 use Pierotto\DevStandards\PHPStan\MessageHandlerDetector;
 
 /**
- * Allows `flush()` on an entity manager only in `Application\UseCase` and `Application\Transaction`,
- * so that one place decides when the changes are saved. `persist()` and `remove()` only prepare them
- * and stay allowed.
+ * Allows `flush()` on an entity manager only in `Application\UseCase`, `Application\Transaction` and
+ * a listener or a subscriber in Infrastructure, so that one place decides when the changes are saved.
+ * `persist()` and `remove()` only prepare them and stay allowed.
  *
  * A message handler is left to NoPersistFlushInHandlerRule, otherwise both would report the same call.
  *
@@ -26,9 +28,22 @@ use Pierotto\DevStandards\PHPStan\MessageHandlerDetector;
  */
 final class NoFlushOutsideUseCaseRule implements Rule
 {
+    /** Doctrine calls these inside another `flush()` and does not support a nested one. */
+    private const array EVENTS_INSIDE_FLUSH = [
+        'onflush',
+        'preflush',
+        'prepersist',
+        'preupdate',
+        'preremove',
+        'postpersist',
+        'postupdate',
+        'postremove',
+    ];
+
     public function __construct(
         private readonly CodeLayout $codeLayout,
         private readonly MessageHandlerDetector $messageHandlerDetector,
+        private readonly EventListenerDetector $eventListenerDetector,
     ) {
     }
 
@@ -59,10 +74,32 @@ final class NoFlushOutsideUseCaseRule implements Rule
             return [];
         }
 
+        $isInfrastructure = CodeLayout::INFRASTRUCTURE === $this->codeLayout->findLayer($namespace);
+        if ($isInfrastructure && $scope->isInClass() && $this->eventListenerDetector->isListener($scope->getClassReflection())) {
+            if (!$this->isInsideAnotherFlush($scope, $scope->getClassReflection())) {
+                return [];
+            }
+
+            return [
+                RuleErrorBuilder::message('`flush()` on an EntityManager is not supported in a Doctrine event that runs inside another `flush()`, save the changes in `postFlush`.')
+                    ->identifier('ddd.flushOutsideUseCase')
+                    ->build(),
+            ];
+        }
+
         return [
-            RuleErrorBuilder::message('`flush()` on an EntityManager is allowed only in Application\UseCase and Application\Transaction, save the changes in the use case.')
+            RuleErrorBuilder::message('`flush()` on an EntityManager is allowed only in Application\UseCase, Application\Transaction and a listener or a subscriber in Infrastructure, save the changes in the use case.')
                 ->identifier('ddd.flushOutsideUseCase')
                 ->build(),
         ];
+    }
+
+    /**
+     * Only a Doctrine listener: a Symfony subscriber may have a method of the same name for its own event.
+     */
+    private function isInsideAnotherFlush(Scope $scope, ClassReflection $classReflection): bool
+    {
+        return \in_array(\strtolower($scope->getFunctionName() ?? ''), self::EVENTS_INSIDE_FLUSH, true)
+            && $this->eventListenerDetector->isDoctrineListener($classReflection);
     }
 }

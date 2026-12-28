@@ -152,3 +152,199 @@ final class FlushTest
         $entityManager->flush();
     }
 }
+
+namespace App\Order\Infrastructure\EventListener;
+
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
+use Doctrine\Common\EventSubscriber;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+#[AsDoctrineListener(event: 'postFlush')]
+final class HistoryListener
+{
+    use SavesHistory;
+
+    public function __construct(private EntityManagerInterface $entityManager)
+    {
+    }
+
+    public function onFlush(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function preFlush(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function prePersist(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function preUpdate(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function preRemove(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function postPersist(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function postUpdate(): void
+    {
+        $this->entityManager->flush(); // error
+    }
+
+    public function POSTREMOVE(): void
+    {
+        $save = function (): void {
+            $this->entityManager->flush(); // error
+        };
+        $save();
+    }
+
+    public function postFlush(): void
+    {
+        $this->entityManager->flush();
+        $this->saveHistory();
+    }
+
+    private function saveHistory(): void
+    {
+        $this->entityManager->flush();
+    }
+}
+
+trait SavesHistory
+{
+    private function saveFromTrait(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+#[AsEntityListener(event: 'postUpdate', entity: \stdClass::class)]
+final class OrderEntityListener
+{
+    public function postUpdate(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush(); // error
+    }
+
+    public function save(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+class DoctrineSubscriber implements EventSubscriber
+{
+    public function getSubscribedEvents(): array
+    {
+        return ['onFlush', 'postFlush'];
+    }
+
+    public function onFlush(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush(); // error
+    }
+
+    public function postFlush(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+final class InheritedDoctrineSubscriber extends DoctrineSubscriber
+{
+    public function onFlush(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush(); // error
+    }
+
+    public function postFlush(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+#[AsEventListener]
+final class ClassListener
+{
+    public function __invoke(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+final class MethodListener
+{
+    #[AsEventListener]
+    public function save(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+#[\Attribute(\Attribute::TARGET_METHOD)]
+final class AsOrderListener extends AsEventListener
+{
+}
+
+final class CustomAttributeListener
+{
+    #[AsOrderListener]
+    public function save(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+abstract class SymfonySubscriber implements EventSubscriberInterface
+{
+    public static function getSubscribedEvents(): array
+    {
+        return ['order.updating' => 'preUpdate'];
+    }
+}
+
+final class InheritedSymfonySubscriber extends SymfonySubscriber
+{
+    public function preUpdate(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush();
+    }
+}
+
+final class OrderListener
+{
+    public function postFlush(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush(); // error
+    }
+}
+
+namespace App\Order\Application\EventListener;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class ApplicationListener
+{
+    public function __invoke(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush(); // error
+    }
+}

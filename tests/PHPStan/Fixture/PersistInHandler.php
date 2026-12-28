@@ -36,3 +36,19 @@ final class WebhookHandler
         $entityManager->flush(); // outside
     }
 }
+
+namespace App\Order\Infrastructure\MessageHandler;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+#[AsMessageHandler]
+#[AsEventListener]
+final class ListeningHandler
+{
+    public function __invoke(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->flush(); // error
+    }
+}
