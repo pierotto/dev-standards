@@ -28,8 +28,8 @@ use Pierotto\DevStandards\PHPStan\MessageHandlerDetector;
  */
 final class NoFlushOutsideUseCaseRule implements Rule
 {
-    /** Doctrine calls these inside another `flush()` and does not support a nested one. */
-    private const array EVENTS_INSIDE_FLUSH = [
+    /** Doctrine calls these in the middle of `flush()`, `persist()` or `remove()` and does not support a `flush()` there. */
+    private const array UNFINISHED_SAVE_EVENTS = [
         'onflush',
         'preflush',
         'prepersist',
@@ -76,12 +76,12 @@ final class NoFlushOutsideUseCaseRule implements Rule
 
         $isInfrastructure = CodeLayout::INFRASTRUCTURE === $this->codeLayout->findLayer($namespace);
         if ($isInfrastructure && $scope->isInClass() && $this->eventListenerDetector->isListener($scope->getClassReflection())) {
-            if (!$this->isInsideAnotherFlush($scope, $scope->getClassReflection())) {
+            if (!$this->isInUnfinishedSave($scope, $scope->getClassReflection())) {
                 return [];
             }
 
             return [
-                RuleErrorBuilder::message('`flush()` on an EntityManager is not supported in a Doctrine event that runs inside another `flush()`, save the changes in `postFlush`.')
+                RuleErrorBuilder::message('`flush()` on an EntityManager is not supported in a Doctrine event that runs in the middle of another save, save the changes in `postFlush`.')
                     ->identifier('ddd.flushOutsideUseCase')
                     ->build(),
             ];
@@ -97,9 +97,9 @@ final class NoFlushOutsideUseCaseRule implements Rule
     /**
      * Only a Doctrine listener: a Symfony subscriber may have a method of the same name for its own event.
      */
-    private function isInsideAnotherFlush(Scope $scope, ClassReflection $classReflection): bool
+    private function isInUnfinishedSave(Scope $scope, ClassReflection $classReflection): bool
     {
-        return \in_array(\strtolower($scope->getFunctionName() ?? ''), self::EVENTS_INSIDE_FLUSH, true)
+        return \in_array(\strtolower($scope->getFunctionName() ?? ''), self::UNFINISHED_SAVE_EVENTS, true)
             && $this->eventListenerDetector->isDoctrineListener($classReflection);
     }
 }
