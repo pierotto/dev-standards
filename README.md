@@ -74,6 +74,7 @@ parameters:
 | `ddd.infrastructureInApplication` | a class from Infrastructure in Application, except an `#[AsMessageHandler]` and classes in `Application\Fetcher` and `Application\Mapper` |
 | `ddd.flushOutsideUseCase` | `flush()` on a Doctrine `ObjectManager` in any layer outside `Application\UseCase` and `Application\Transaction`; `persist()` and `remove()` are allowed, and a message handler is left to `ddd.persistFlushInHandler` |
 | `ddd.httpExceptionInDomain` | anything from `Symfony\Component\HttpKernel\Exception` in Domain and Application, except an `#[AsMessageHandler]` |
+| `ddd.invokableServiceCall` | calling an object of an own class as a function, `($this->publishOrder)($order)` or `->__invoke()`; give the class a method with a name, `__invoke()` stays for callers outside the application. A closure and an object from a library are allowed |
 
 Code in `App\Tests` is not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
 
