@@ -24,6 +24,7 @@ use Pierotto\DevStandards\PHPStan\Rules\Naming\NoInlineFqnUsageRule;
 use Pierotto\DevStandards\PHPStan\Rules\Naming\PropertyNameMatchesTypeRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoDoctrineQueryOutsideRepositoryRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoFlushOutsideUseCaseRule;
+use Pierotto\DevStandards\PHPStan\Rules\Orm\NoManualTransactionRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistFlushInHandlerRule;
 use Pierotto\DevStandards\PHPStan\Rules\Orm\NoPersistInRepositoryCreateRule;
@@ -101,6 +102,7 @@ final class RulesTest extends RuleTestCase
         yield 'flush outside a use case' => [NoFlushOutsideUseCaseRule::class, 'flushOutsideUseCase', 'Flush'];
         yield 'http exception in domain and application' => [NoHttpExceptionInDomainRule::class, 'httpExceptionInDomain', 'HttpExceptionLayer'];
         yield 'invokable service' => [NoInvokableServiceCallRule::class, 'invokableServiceCall', 'InvokableService'];
+        yield 'manual transaction' => [NoManualTransactionRule::class, 'manualTransaction', 'ManualTransaction'];
         yield 'new entity in test code' => [NoNewEntityOutsideRepositoryRule::class, 'newEntityOutsideRepository', 'TestCode'];
         yield 'persist in create in test code' => [NoPersistInRepositoryCreateRule::class, 'persistInRepositoryCreate', 'TestCode'];
         yield 'write methods in test code' => [NoWriteMethodsInRepositoryRule::class, 'writeMethodsInRepository', 'TestCode'];

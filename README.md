@@ -75,6 +75,7 @@ parameters:
 | `ddd.flushOutsideUseCase` | `flush()` on a Doctrine `ObjectManager` in any layer outside `Application\UseCase` and `Application\Transaction`; `persist()` and `remove()` are allowed, and a message handler is left to `ddd.persistFlushInHandler` |
 | `ddd.httpExceptionInDomain` | anything from `Symfony\Component\HttpKernel\Exception` in Domain and Application, except an `#[AsMessageHandler]` |
 | `ddd.invokableServiceCall` | calling an object of an own class as a function, `($this->publishOrder)($order)` or `->__invoke()`; give the class a method with a name, `__invoke()` stays for callers outside the application. A closure, an object from a library and `$this` are allowed |
+| `ddd.manualTransaction` | `wrapInTransaction()`, `beginTransaction()` and `transactional()` on an entity manager or a DBAL connection; use `TransactionInterface::run()` from `pierotto/symfony-core` 2.10 or newer |
 
 Code in `App\Tests` is not checked. The layer is read from the namespace, both `App\Order\Domain` and `App\Domain\Order` work.
 
@@ -99,7 +100,7 @@ To adopt the rules in an existing application, put the current violations into a
 - An import counts even when only a PHPDoc needs it, because the code depends on the type all the same. A full name in a comment, such as `{@see \App\Order\Infrastructure\OrderMailer}`, does not.
 - A message handler is recognised by its attribute. A helper class stored next to handlers has no exception.
 - The allowed folders include their subfolders and may follow a module, as in `App\Application\Order\UseCase`.
-- `wrapInTransaction()` saves the changes too, but `ddd.flushOutsideUseCase` does not check it.
+- `TransactionInterface::run()` saves the changes too, but `ddd.flushOutsideUseCase` does not check it.
 - A `flush()` that cannot move to a use case, such as in a Doctrine listener that saves after `postFlush`, gets an inline exception with the reason instead of turning the rule off: `// @phpstan-ignore ddd.flushOutsideUseCase (saves after postFlush)`.
 - A use case calling another use case is allowed.
 
