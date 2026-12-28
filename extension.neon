@@ -34,6 +34,7 @@ parameters:
             infrastructureInApplication: true
             flushOutsideUseCase: true
             httpExceptionInDomain: true
+            invokableServiceCall: true
     ignoreErrors:
         # Doctrine resolves an interface to its entity before phpstan-doctrine compares the types.
         # The opposite direction, "database can contain", stays reported: it is where an entity that
@@ -74,6 +75,7 @@ parametersSchema:
             infrastructureInApplication: bool()
             flushOutsideUseCase: bool()
             httpExceptionInDomain: bool()
+            invokableServiceCall: bool()
         ])
     ])
 
@@ -118,6 +120,7 @@ services:
     - Pierotto\DevStandards\PHPStan\Rules\Layer\NoInfrastructureInApplicationRule
     - Pierotto\DevStandards\PHPStan\Rules\Orm\NoFlushOutsideUseCaseRule
     - Pierotto\DevStandards\PHPStan\Rules\Exception\NoHttpExceptionInDomainRule
+    - Pierotto\DevStandards\PHPStan\Rules\Service\NoInvokableServiceCallRule
 
 conditionalTags:
     Pierotto\DevStandards\PHPStan\Rules\Orm\NoNewEntityOutsideRepositoryRule:
@@ -170,3 +173,5 @@ conditionalTags:
         phpstan.rules.rule: %devStandards.rules.flushOutsideUseCase%
     Pierotto\DevStandards\PHPStan\Rules\Exception\NoHttpExceptionInDomainRule:
         phpstan.rules.rule: %devStandards.rules.httpExceptionInDomain%
+    Pierotto\DevStandards\PHPStan\Rules\Service\NoInvokableServiceCallRule:
+        phpstan.rules.rule: %devStandards.rules.invokableServiceCall%
