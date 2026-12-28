@@ -57,6 +57,45 @@ final class InvokingUseCase
     }
 }
 
+#[\Symfony\Component\Messenger\Attribute\AsMessageHandler]
+final class PublishInvoiceHandler
+{
+    public function __invoke(PublishInvoice $publishInvoice, int $id): void
+    {
+        $publishInvoice($id); // error
+
+        if ($id > 0) {
+            $this->__invoke($publishInvoice, $id - 1);
+            $this($publishInvoice, $id - 1);
+        }
+    }
+}
+
+/**
+ * @template T of PublishInvoice
+ */
+final class InvokingTypes
+{
+    /**
+     * @param T $generic
+     * @param iterable<PublishInvoice> $list
+     */
+    public function run(
+        PublishInvoice|\Closure $closureOrService,
+        PublishInvoice|InvoiceNumberGeneratorInterface $services,
+        PublishInvoice $generic,
+        iterable $list,
+    ): void {
+        $closureOrService(1);
+        $services(1); // error
+        $generic(1); // error
+
+        foreach ($list as $publishInvoice) {
+            $publishInvoice(1); // error
+        }
+    }
+}
+
 namespace Acme\Library;
 
 final class InvokableFactory
