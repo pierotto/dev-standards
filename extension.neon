@@ -86,6 +86,7 @@ services:
             namespace: %devStandards.namespace%
     - Pierotto\DevStandards\PHPStan\ClassUseFinder
     - Pierotto\DevStandards\PHPStan\MessageHandlerDetector
+    - Pierotto\DevStandards\PHPStan\EventListenerDetector
     -
         class: Pierotto\DevStandards\PHPStan\ArrayReceiverVisitor
         tags:
