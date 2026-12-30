@@ -190,6 +190,7 @@ The name of the database is the one from `DATABASE_URL`, followed by the suffix 
 - The lock is taken by the bootstrap. A script that drops and creates the database before the tests is not covered.
 - Every process of ParaTest locks its own database and the main process the one without a token, so a second parallel run waits as a whole. Each lock keeps one more connection open.
 - A child process, such as a test with `#[RunInSeparateProcess]`, does not wait for the run that started it.
+- Do not load `tests/bootstrap.php` in the PHPStan loaders (`objectManagerLoader`, `consoleApplicationLoader`). The PHPStan processes would take the lock too, wait for each other and for running tests, and the analysis would need a running database. Let the loader require `vendor/autoload.php` and call `bootEnv()` of Dotenv itself, as above.
 - The password never appears in an error. Percent-encode special characters in it.
 
 ### Deprecations in ParaTest
