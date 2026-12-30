@@ -11,6 +11,6 @@ final class SecondResolver implements Resolver
 {
     public function resolve(array $trace, string $message): Resolution
     {
-        return new Resolution(null, __FILE__, 2);
+        return new Resolution(__FILE__, __FILE__);
     }
 }

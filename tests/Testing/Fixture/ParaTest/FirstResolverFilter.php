@@ -11,6 +11,6 @@ final class FirstResolverFilter implements DeprecationFilter
 {
     public function ignores(string $message, string $file, int $line, IssueTrigger $trigger): bool
     {
-        return 'Deprecated in a library.' === $message && 1 === $trigger->callerLine();
+        return 'Deprecated in a library.' === $message && $trigger->isUnknown();
     }
 }

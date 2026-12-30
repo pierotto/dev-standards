@@ -3,15 +3,21 @@
 declare(strict_types=1);
 
 use Pierotto\DevStandards\Testing\TestDatabaseLock;
+use Symfony\Component\Process\Process;
 
 require \dirname(__DIR__, 3) . '/vendor/autoload.php';
 
 \assert(isset($argv));
 
-TestDatabaseLock::acquire($argv[1], (int) $argv[2]);
+[, $suffix, $waitSeconds] = $argv;
+$childToken = $argv[3] ?? null;
 
-if ('child' === ($argv[3] ?? '')) {
-    \passthru(\sprintf('%s %s %s 0 < /dev/null', \PHP_BINARY, \escapeshellarg(__FILE__), \escapeshellarg($argv[1])));
+TestDatabaseLock::acquire($suffix, (int) $waitSeconds);
+
+if (null !== $childToken) {
+    $child = new Process([\PHP_BINARY, __FILE__, $suffix, '0'], env: ['TEST_TOKEN' => $childToken], input: '');
+    $child->run();
+    echo $child->getOutput(), $child->getErrorOutput();
 }
 
 echo "locked\n";

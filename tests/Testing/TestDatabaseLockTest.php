@@ -28,7 +28,7 @@ final class TestDatabaseLockTest extends TestCase
         $this->waitForLock($first);
 
         $second = $this->start($this->serverUrl() . '/shop', '_test');
-        $second->waitUntil(static fn (string $type, string $output): bool => \str_contains($output, 'waiting'));
+        $this->waitUntil(static fn (): bool => \str_contains($second->getErrorOutput(), 'waiting'), $second);
         self::assertMatchesRegularExpression('/^Another test run is using the database shop_test on \S+:\d+, waiting up to 60 s/', $second->getErrorOutput());
         \usleep(500_000);
         self::assertSame('', $second->getOutput());
@@ -43,7 +43,7 @@ final class TestDatabaseLockTest extends TestCase
         $first = $this->start($this->serverUrl() . '/shop');
         $this->waitForLock($first);
         $second = $this->start($this->serverUrl() . '/shop');
-        $second->waitUntil(static fn (string $type, string $output): bool => \str_contains($output, 'waiting'));
+        $this->waitUntil(static fn (): bool => \str_contains($second->getErrorOutput(), 'waiting'), $second);
 
         $first->signal(9);
 
@@ -88,10 +88,31 @@ final class TestDatabaseLockTest extends TestCase
 
     public function testChildProcessOfTheRunDoesNotWaitForItsParent(): void
     {
-        $process = $this->start($this->serverUrl() . '/shop', mode: 'child');
-        $process->waitUntil(static fn (): bool => 2 === \substr_count($process->getOutput(), 'locked'));
+        $process = $this->start($this->serverUrl() . '/shop', token: '1', childToken: '1');
+        $this->waitUntil(static fn (): bool => 2 === \substr_count($process->getOutput(), 'locked'), $process);
 
         self::assertSame('', $process->getErrorOutput());
+    }
+
+    public function testChildProcessWithItsOwnDatabaseLocksIt(): void
+    {
+        $this->waitForLock($this->start($this->serverUrl() . '/shop', token: '2'));
+
+        $process = $this->start($this->serverUrl() . '/shop', token: '1', childToken: '2');
+
+        $this->waitForLock($process);
+        self::assertStringContainsString('Another test run has been using the database shop2 on', $process->getOutput());
+    }
+
+    public function testEncodedCharactersInTheUrlAreDecoded(): void
+    {
+        $url = \str_replace('://root:', '://%72oot:', $this->serverUrl());
+        self::assertNotSame($this->serverUrl(), $url);
+        $url = \preg_replace('~(?<=:)s(?=[^:@/]*@)~', '%73', $url);
+
+        $this->waitForLock($this->start($url . '/sh%6Fp'));
+
+        self::assertSame(255, $this->start($this->serverUrl() . '/shop', waitSeconds: 0)->wait());
     }
 
     public function testLockOutlivesTheIdleLimitOfTheServer(): void
@@ -137,6 +158,8 @@ final class TestDatabaseLockTest extends TestCase
     #[TestWith(['mysql://root:12/top-secret@localhost/shop'])]
     #[TestWith(['mysql://root:12#top-secret@localhost/shop'])]
     #[TestWith(['mysql://root:12?top-secret@localhost/shop'])]
+    #[TestWith(['mysql://root:12/secret?x@localhost/shop'])]
+    #[TestWith(['mysql://root:12/secret#x@localhost/shop'])]
     #[TestWith(['mysql://root:top/secret@localhost/shop'])]
     #[TestWith(['postgresql://root:top-secret@localhost/shop'])]
     #[TestWith(['sqlite:///top-secret.db'])]
@@ -165,7 +188,7 @@ final class TestDatabaseLockTest extends TestCase
         string $suffix = '',
         int $waitSeconds = 60,
         string $token = '',
-        string $mode = '',
+        ?string $childToken = null,
         InputStream $input = new InputStream(),
     ): Process {
         $process = new Process(
@@ -177,7 +200,7 @@ final class TestDatabaseLockTest extends TestCase
                 __DIR__ . '/Fixture/hold-lock.php',
                 $suffix,
                 (string) $waitSeconds,
-                $mode,
+                ...(null === $childToken ? [] : [$childToken]),
             ],
             env: ['DATABASE_URL' => $url, 'TEST_TOKEN' => $token],
             input: $input,
@@ -191,8 +214,18 @@ final class TestDatabaseLockTest extends TestCase
 
     private function waitForLock(Process $process): void
     {
-        $locked = $process->waitUntil(static fn (string $type, string $output): bool => \str_contains($output, 'locked'));
+        $this->waitUntil(static fn (): bool => \str_contains($process->getOutput(), 'locked'), $process);
+    }
 
-        self::assertTrue($locked, $process->getErrorOutput());
+    /**
+     * @param \Closure(): bool $condition
+     */
+    private function waitUntil(\Closure $condition, Process $process): void
+    {
+        $deadline = \microtime(true) + 30;
+        while (!$condition()) {
+            self::assertTrue($process->isRunning() && \microtime(true) < $deadline, $process->getOutput() . $process->getErrorOutput());
+            \usleep(20_000);
+        }
     }
 }

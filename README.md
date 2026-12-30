@@ -194,4 +194,4 @@ The name of the database is the one from `DATABASE_URL`, followed by the suffix 
 
 ### Deprecations in ParaTest
 
-ParaTest does not pass `deprecationFilters` and `issueTriggerResolvers` from the configuration of PHPUnit to its workers (checked in 7.31.0, the latest version), so a deprecation hidden in PHPUnit fails a parallel run. `ParaTestDeprecations::configure()` adds them and does nothing outside a worker. Remove the call once ParaTest does it itself.
+ParaTest does not pass `deprecationFilters` and `issueTriggerResolvers` from the configuration of PHPUnit to its workers (checked in 7.31.0, the latest version), so a deprecation hidden in PHPUnit fails a parallel run. `ParaTestDeprecations::configure()` adds them and does nothing outside a worker. It needs ParaTest 7.31 or newer. Remove the call once ParaTest does it itself.

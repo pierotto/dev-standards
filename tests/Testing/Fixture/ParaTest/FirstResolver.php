@@ -11,6 +11,6 @@ final class FirstResolver implements Resolver
 {
     public function resolve(array $trace, string $message): Resolution
     {
-        return new Resolution(null, __FILE__, 1);
+        return new Resolution(null, null);
     }
 }

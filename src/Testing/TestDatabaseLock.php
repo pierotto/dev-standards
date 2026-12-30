@@ -29,16 +29,16 @@ final class TestDatabaseLock
         [$server, $database] = self::parseDatabaseUrl(self::environment('DATABASE_URL'));
         $database .= $suffix . self::environment('TEST_TOKEN');
 
+        $address = \sprintf('%s:%d', $server['host'], $server['port']);
+
         // The lock is shared by the whole server, and MySQL allows only 64 characters.
         $lock = 'test-database:' . \hash('xxh128', $database);
 
         // PHPUnit runs the bootstrap again in a test with process isolation, whose parent holds the lock.
-        $marker = 'TEST_DATABASE_LOCK_' . \hash('xxh128', $database);
+        $marker = 'TEST_DATABASE_LOCK_' . \hash('xxh128', $address . '/' . $database);
         if (false !== \getenv($marker)) {
             return;
         }
-
-        $address = \sprintf('%s:%d', $server['host'], $server['port']);
 
         try {
             $connection = new \PDO(
@@ -78,6 +78,8 @@ final class TestDatabaseLock
 
         self::$connections[] = $connection;
         \putenv($marker . '=1');
+        // symfony/process passes to a child only the variables that are here too.
+        $_SERVER[$marker] = '1';
     }
 
     private static function getLock(\PDO $connection, string $lock, int $waitSeconds): bool
@@ -103,12 +105,14 @@ final class TestDatabaseLock
         $parts = \parse_url($url);
         $path = \substr($parts['path'] ?? '', 1);
 
-        // A password with an unencoded "/" ends up in the path, which is printed as the database.
+        // The rest of a password with an unencoded "/", "?" or "#" ends up behind the host, where the
+        // path is printed as the name of the database.
         if (
             !isset($parts['scheme'], $parts['host'])
             || !\in_array($parts['scheme'], self::SCHEMES, true)
             || '' === $path
-            || 1 === \preg_match('#[/@]#', $path)
+            || \str_contains($path, '/')
+            || \str_contains($path . ($parts['query'] ?? '') . ($parts['fragment'] ?? ''), '@')
         ) {
             throw new \RuntimeException('DATABASE_URL must look like mysql://user:password@host:3306/database, with special characters in the password percent-encoded.');
         }
