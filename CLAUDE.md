@@ -1,6 +1,6 @@
 # dev-standards
 
-Public Composer package with the shared PHP CS Fixer configuration and PHPStan rules. Rules and settings are described in `README.md`: every change of them belongs there too.
+Public Composer package with the shared PHP CS Fixer configuration, PHPStan rules and test helpers. Rules and settings are described in `README.md`: every change of them belongs there too.
 
 ## Rules
 
@@ -20,4 +20,13 @@ docker run --rm -v "$PWD":/app dev-standards-php composer update
 docker run --rm -v "$PWD":/app dev-standards-php composer test
 docker run --rm -v "$PWD":/app dev-standards-php composer phpstan
 docker run --rm -v "$PWD":/app dev-standards-php composer cs-fix
+```
+
+The tests of `TestDatabaseLock` are skipped without a MariaDB server. To run them:
+
+```bash
+docker network create dev-standards
+docker run -d --name dev-standards-database --network dev-standards -e MARIADB_ROOT_PASSWORD=secret+word mariadb:11.8
+docker run --rm --network dev-standards -e TEST_DATABASE_SERVER_URL=mysql://root:secret+word@dev-standards-database -v "$PWD":/app dev-standards-php composer test
+docker rm -f dev-standards-database && docker network rm dev-standards
 ```

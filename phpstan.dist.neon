@@ -18,6 +18,14 @@ parameters:
         -
             identifier: ddd.currentTimeOutsideClock
             path: src/PHPStan/Rules/Clock/CurrentTimeOutsideClockRule.php
+        # The helper runs in the tests of the application and has to reach into PHPUnit.
+        -
+            identifiers:
+                - ddd.testLibraryInSource
+                - classConstant.internalClass
+                - method.internalClass
+                - staticMethod.internalClass
+            path: src/Testing/ParaTestDeprecations.php
         # Rules are listed by class, each has a node type of its own.
         -
             identifier: missingType.generics

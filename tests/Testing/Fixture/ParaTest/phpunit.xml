@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         failOnDeprecation="true"
+         recordTestRunHistory="false">
+    <testsuites>
+        <testsuite name="ignored">
+            <file>DeprecatedCall.php</file>
+        </testsuite>
+        <testsuite name="reported">
+            <file>IsolatedDeprecatedCall.php</file>
+        </testsuite>
+    </testsuites>
+    <source ignoreSuppressionOfDeprecations="true">
+        <include>
+            <directory>.</directory>
+        </include>
+        <issueTriggerResolvers>
+            <issueTriggerResolver className="Pierotto\DevStandards\Tests\Testing\Fixture\ParaTest\FirstResolver"/>
+            <issueTriggerResolver className="Pierotto\DevStandards\Tests\Testing\Fixture\ParaTest\SecondResolver"/>
+        </issueTriggerResolvers>
+        <deprecationFilters>
+            <deprecationFilter className="Pierotto\DevStandards\Tests\Testing\Fixture\ParaTest\FirstResolverFilter"/>
+        </deprecationFilters>
+    </source>
+</phpunit>

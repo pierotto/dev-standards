@@ -4,6 +4,7 @@ One coding standard and one set of architecture rules for layered Symfony applic
 
 - a PHP CS Fixer configuration
 - PHPStan rules for layers, entities, repositories, handlers, the clock, exceptions, templates, text and test code
+- helpers for `tests/bootstrap.php`: a lock of the test database and the deprecation settings for ParaTest
 
 ## Installation
 
@@ -155,3 +156,42 @@ parameters:
 ```
 
 An application that has used all the strict rules so far loses these three without a warning, so turn them on if you want to keep them. Otherwise remove their entries from `ignoreErrors` and the baseline and their inline `@phpstan-ignore`, PHPStan would report them as unmatched. Take over the remaining new findings with a new baseline.
+
+## Test helpers
+
+Both are called from `tests/bootstrap.php`, after the environment is loaded and before the kernel boots:
+
+```php
+use Pierotto\DevStandards\Testing\ParaTestDeprecations;
+use Pierotto\DevStandards\Testing\TestDatabaseLock;
+
+(new Dotenv())->bootEnv(\dirname(__DIR__) . '/.env');
+
+TestDatabaseLock::acquire('_test');
+ParaTestDeprecations::configure();
+```
+
+PHPUnit, ParaTest and `ext-pdo_mysql` are not dependencies of this package, an application that does not call the helpers does not need them.
+
+### Lock of the test database
+
+Two test runs on one database delete each other's data. `TestDatabaseLock::acquire()` makes the second run wait: it prints the database it waits for and fails after an hour, or after `waitSeconds`. MySQL or MariaDB holds the lock (`GET_LOCK()`) until the process ends, even when it is killed.
+
+The name of the database is the one from `DATABASE_URL`, followed by the suffix and `TEST_TOKEN`. It has to be the database the tests really use, so pass the same suffix as in `dbname_suffix` of Doctrine, without `TEST_TOKEN`:
+
+| `dbname_suffix` | Call |
+|---|---|
+| `_test%env(default::TEST_TOKEN)%` | `acquire('_test')` |
+| `_test%env(default::BRANCH)%%env(default::TEST_TOKEN)%` | `acquire('_test' . ($_SERVER['BRANCH'] ?? ''))` |
+| none, `DATABASE_URL` names the test database | `acquire()` |
+
+- When the bootstrap adds `TEST_TOKEN` to `DATABASE_URL` itself, call `acquire()` before that.
+- The database does not have to exist yet, but the server has to be running, even for tests that do not use it.
+- The lock is taken by the bootstrap. A script that drops and creates the database before the tests is not covered.
+- Every process of ParaTest locks its own database and the main process the one without a token, so a second parallel run waits as a whole. Each lock keeps one more connection open.
+- A child process, such as a test with `#[RunInSeparateProcess]`, does not wait for the run that started it.
+- The password never appears in an error. Percent-encode special characters in it.
+
+### Deprecations in ParaTest
+
+ParaTest does not pass `deprecationFilters` and `issueTriggerResolvers` from the configuration of PHPUnit to its workers (checked in 7.31.0, the latest version), so a deprecation hidden in PHPUnit fails a parallel run. `ParaTestDeprecations::configure()` adds them and does nothing outside a worker. Remove the call once ParaTest does it itself.

@@ -19,6 +19,17 @@ jobs:
       fail-fast: false
       matrix:
         dependencies: [lowest, highest]
+    services:
+      database:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: secret+word
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=2s
+          --health-retries=30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,9 +38,12 @@ jobs:
         with:
           php-version: '8.5'
           coverage: none
+          extensions: pdo_mysql
       - run: composer validate --strict
       - run: composer update --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
       - run: composer test
+        env:
+          TEST_DATABASE_SERVER_URL: mysql://root:secret+word@127.0.0.1:3306
       - run: composer phpstan -- --no-progress
         if: matrix.dependencies == 'highest'
       - run: composer cs
